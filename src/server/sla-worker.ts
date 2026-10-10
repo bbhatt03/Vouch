@@ -31,25 +31,32 @@ const COLUMNS =
 
 export const SLA_PAGE_SIZE = 500;
 
-export async function runSlaSweep(now: Date = clockNow(), opts: { pageSize?: number } = {}): Promise<SweepReport> {
+export async function runSlaSweep(
+  now: Date = clockNow(),
+  // onPage is a test seam called after each page is processed (before the next fetch).
+  opts: { pageSize?: number; onPage?: () => Promise<void> } = {},
+): Promise<SweepReport> {
   const db = adminSupabase();
   const pageSize = opts.pageSize ?? SLA_PAGE_SIZE;
   const report: SweepReport = { released: [], refunded: [], cancelled: [], errors: [] };
-  let from = 0;
+  // Keyset pagination: each row is visited at most once, whatever happens to rows mid-sweep.
+  let cursor: { createdAt: string; id: string } | null = null;
   for (;;) {
-    const { data, error } = await db
+    let q = db
       .from('tickets')
       .select(COLUMNS)
       .in('status', ['draft', 'pending_payment', 'queued', 'claimed'])
       .order('created_at')
       .order('id')
-      .range(from, from + pageSize - 1);
+      .limit(pageSize);
+    if (cursor) {
+      const ts = `"${cursor.createdAt}"`;
+      q = q.or(`created_at.gt.${ts},and(created_at.eq.${ts},id.gt.${cursor.id})`);
+    }
+    const { data, error } = await q;
     if (error) throw new Error(`sla sweep load failed: ${error.message}`);
     const rows = (data ?? []) as Row[];
-    // Tickets that leave the active set shift later rows up, so the next offset only advances past those that stayed.
-    let stayed = 0;
     for (const t of rows) {
-      let left = false;
       try {
         const action = nextSlaAction(
           {
@@ -61,8 +68,8 @@ export async function runSlaSweep(now: Date = clockNow(), opts: { pageSize?: num
           },
           now,
         );
-        if (action.type === 'release_claim') left = await releaseClaim(t, now, report);
-        else if (action.type === 'refund_full') left = await refundFull(t, report);
+        if (action.type === 'release_claim') await releaseClaim(t, now, report);
+        else if (action.type === 'refund_full') await refundFull(t, report);
         else if (action.type === 'cancel_unpaid') {
           const { data: row, error: e } = await db
             .from('tickets')
@@ -73,22 +80,21 @@ export async function runSlaSweep(now: Date = clockNow(), opts: { pageSize?: num
             .maybeSingle();
           if (e) throw new Error(e.message);
           if (row) report.cancelled.push(t.id);
-          left = true;
         }
       } catch (e) {
         report.errors.push({ ticketId: t.id, message: e instanceof Error ? e.message : String(e) });
       }
-      if (!left) stayed++;
     }
     if (rows.length < pageSize) break;
-    from += stayed;
+    const last = rows[rows.length - 1];
+    cursor = { createdAt: last.created_at, id: last.id };
+    await opts.onPage?.();
   }
   return report;
 }
 
-/** Returns true when the ticket left the active set (status changed under us). A released ticket stays queued, so false. */
-async function releaseClaim(t: Row, now: Date, report: SweepReport): Promise<boolean> {
-  if (!t.reviewer_id || !t.claim_expires_at) return false;
+async function releaseClaim(t: Row, now: Date, report: SweepReport): Promise<void> {
+  if (!t.reviewer_id || !t.claim_expires_at) return;
   const db = adminSupabase();
   const { data: row, error } = await db
     .from('tickets')
@@ -100,14 +106,13 @@ async function releaseClaim(t: Row, now: Date, report: SweepReport): Promise<boo
     .select('id')
     .maybeSingle();
   if (error) throw new Error(error.message);
-  if (!row) return false;
+  if (!row) return;
   report.released.push(t.id);
   await autoAssign(t.id, now);
   await broadcastQueueChanged();
-  return false;
 }
 
-async function refundFull(t: Row, report: SweepReport): Promise<boolean> {
+async function refundFull(t: Row, report: SweepReport): Promise<void> {
   const db = adminSupabase();
   const refundable = t.price_cents - t.refunded_cents;
   // DB transition first: only the winner of this conditional update touches Stripe.
@@ -119,7 +124,7 @@ async function refundFull(t: Row, report: SweepReport): Promise<boolean> {
     .select('id')
     .maybeSingle();
   if (error) throw new Error(error.message);
-  if (!row) return true;
+  if (!row) return;
   report.refunded.push(t.id);
 
   if (t.parent_ticket_id && t.price_cents === 0) {
@@ -142,7 +147,7 @@ async function refundFull(t: Row, report: SweepReport): Promise<boolean> {
     }
   }
 
-  if (refundFailed) return true;
+  if (refundFailed) return;
   try {
     const email = await getUserEmail(t.applicant_id);
     if (email) {
@@ -155,5 +160,4 @@ async function refundFull(t: Row, report: SweepReport): Promise<boolean> {
   } catch (e) {
     console.error('refund email failed', e);
   }
-  return true;
 }

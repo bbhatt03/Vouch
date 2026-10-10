@@ -87,4 +87,23 @@ describe('SLA sweep', () => {
     expect((await cronPost(new Request('http://localhost/api/cron/sla', { method: 'POST' }))).status).toBe(401);
     expect((await cronPost(new Request('http://localhost/api/cron/sla', { method: 'POST', headers: { authorization: 'Bearer nope' } }))).status).toBe(401);
   });
+  it('does not skip a later ticket when an earlier one changes mid-sweep', async () => {
+    const app = await createUser();
+    const paidAt = new Date(Date.now() - 50 * H);
+    const first = await makeQueuedTicket(app.id, { companyDomain: null, paidAt });
+    const second = await makeQueuedTicket(app.id, { companyDomain: null, paidAt });
+    // Pages are ordered by created_at,id; the earlier ticket is whichever sorts first.
+    const rows = (await admin().from('tickets').select('id').in('id', [first, second]).order('created_at').order('id')).data!;
+    const [early, late] = rows.map(r => r.id);
+    let fired = false;
+    const rep = await runSlaSweep(new Date(), {
+      pageSize: 1,
+      onPage: async () => {
+        if (fired) return;
+        fired = true;
+        await admin().from('tickets').update({ status: 'completed' }).eq('id', early);
+      },
+    });
+    expect(rep.refunded).toContain(late);
+  });
 });
