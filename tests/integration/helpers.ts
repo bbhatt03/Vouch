@@ -71,16 +71,22 @@ export async function makeReviewer(
 ): Promise<{ id: string; client: TestClient; email: string }> {
   const user = await createUser({ fullName: opts.fullName });
   const company = await companyByDomain(opts.companyDomain ?? 'acme.test');
-  const { error } = await admin().from('reviewer_profiles').insert({
-    user_id: user.id,
-    company_id: company.id,
-    work_email_hash: `hash-${randomUUID()}`,
-    alias: `Reviewer #${randomUUID().slice(0, 4)}`,
-    auto_accept: opts.autoAccept ?? false,
-    max_slots: opts.maxSlots ?? 3,
-    payouts_enabled: opts.payoutsEnabled ?? false,
-    stripe_account_id: opts.stripeAccountId ?? null,
-  });
+  let error: { message: string; code?: string } | null = null;
+  // The alias is unique and short; retry on collision with rows left over from earlier runs.
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const res = await admin().from('reviewer_profiles').insert({
+      user_id: user.id,
+      company_id: company.id,
+      work_email_hash: `hash-${randomUUID()}`,
+      alias: `Reviewer #${randomUUID().slice(0, 6)}`,
+      auto_accept: opts.autoAccept ?? false,
+      max_slots: opts.maxSlots ?? 3,
+      payouts_enabled: opts.payoutsEnabled ?? false,
+      stripe_account_id: opts.stripeAccountId ?? null,
+    });
+    error = res.error;
+    if (!error || error.code !== '23505') break;
+  }
   if (error) throw new Error(`makeReviewer failed: ${error.message}`);
   const tags = await Promise.all((opts.tagSlugs ?? ['tech', 'backend-swe']).map((s) => tagBySlug(s)));
   if (tags.length) {

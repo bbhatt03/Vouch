@@ -10,7 +10,8 @@ import { QueueList } from '@/components/QueueList';
 import { ReviewerSettingsToggles } from '@/components/ReviewerSettingsToggles';
 import { ScopeBadge } from '@/components/ScopeBadge';
 
-export default async function ReviewerDashboard() {
+export default async function ReviewerDashboard({ searchParams }: { searchParams: Promise<{ submitted?: string }> }) {
+  const { submitted } = await searchParams;
   const { reviewer } = await requireReviewer();
   const supabase = await createServerSupabase();
   const { data } = await supabase
@@ -28,6 +29,11 @@ export default async function ReviewerDashboard() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-6 py-8">
       <h1 className="text-2xl font-bold">Reviewer Dashboard</h1>
+      {submitted === '1' && (
+        <p data-testid="toast" className="rounded border border-green-600 p-3 text-sm">
+          Review submitted
+        </p>
+      )}
 
       <section className="flex flex-col gap-2 rounded-lg border p-4">
         <p className="text-sm">
@@ -47,6 +53,9 @@ export default async function ReviewerDashboard() {
           </Link>
         </div>
         <ReviewerSettingsToggles autoAccept={dash.autoAccept} status={dash.status} />
+        <Link href="/reviewer/dictation-check" className="w-fit text-sm underline">
+          Test your microphone
+        </Link>
         {!dash.payoutsEnabled && (
           <Link href="/reviewer/payouts" className="w-fit text-sm underline">
             Set up payouts to receive earnings
