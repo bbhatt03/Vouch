@@ -351,7 +351,9 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "register_otp_attempt":
+{ Args: { "p_id": string }; Returns: number
+                           }
           }
           Enums: {
             "app_mode": "applicant"|"reviewer","connection_status": "pending"|"accepted"|"declined","feedback_mode": "general"|"specialized","payout_status": "none"|"pending_payout"|"transferred","reviewer_status": "active"|"vacation","tag_kind": "industry"|"role","ticket_status": "draft"|"pending_payment"|"queued"|"claimed"|"submitted"|"completed"|"refunded"|"cancelled","verification_method": "otp"|"inbound","verification_purpose": "student"|"work"

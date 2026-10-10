@@ -11,6 +11,7 @@ type Company = { id: string; name: string; domain: string };
 const OTP_TTL_MS = 10 * 60_000;
 const INBOUND_TTL_MS = 24 * 3600_000;
 const MAX_ATTEMPTS = 5;
+const MAX_CODES_PER_HOUR = 5;
 
 export function emailDomain(email: string): string | null {
   const t = email.trim();
@@ -67,8 +68,25 @@ export async function startOtp(
 ): Promise<Result<{ verificationId: string }>> {
   const v = await validateEmail(userId, purpose, email);
   if (!v.ok) return v;
+  const db = adminSupabase();
+  const { count } = await db
+    .from('email_verifications')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
+    .eq('purpose', purpose)
+    .eq('method', 'otp')
+    .gte('created_at', new Date(now.getTime() - 3600_000).toISOString());
+  if ((count ?? 0) >= MAX_CODES_PER_HOUR) return err('rate_limited', 'Too many codes requested. Try again in an hour.');
+  // Only the newest code stays live, so requesting codes cannot reset the attempt cap.
+  await db
+    .from('email_verifications')
+    .update({ consumed_at: now.toISOString() })
+    .eq('user_id', userId)
+    .eq('purpose', purpose)
+    .eq('method', 'otp')
+    .is('consumed_at', null);
   const code = generateOtp();
-  const { data, error } = await adminSupabase()
+  const { data, error } = await db
     .from('email_verifications')
     .insert({
       user_id: userId,
@@ -82,11 +100,17 @@ export async function startOtp(
     .select('id')
     .single();
   if (error || !data) return err('internal', 'Could not start verification.');
-  await sendMail({
-    to: email.trim(),
-    subject: 'Your CampusCue verification code',
-    text: `Your CampusCue verification code is ${code}. It expires in 10 minutes.`,
-  });
+  try {
+    await sendMail({
+      to: email.trim(),
+      subject: 'Your CampusCue verification code',
+      text: `Your CampusCue verification code is ${code}. It expires in 10 minutes.`,
+    });
+  } catch {
+    await db.from('email_verifications').update({ consumed_at: now.toISOString() }).eq('id', data.id);
+    console.error('Failed to send verification email');
+    return err('internal', 'Could not send the verification email.');
+  }
   return ok({ verificationId: data.id });
 }
 
@@ -106,12 +130,12 @@ export async function confirmOtp(
     .is('consumed_at', null)
     .maybeSingle();
   if (!row || !row.code_hash || !row.email_hash || !row.domain) return err('not_found', 'Verification not found.');
-  if (row.attempts >= MAX_ATTEMPTS) return err('locked', 'Too many attempts. Request a new code.');
   if (new Date(row.expires_at).getTime() <= now.getTime()) return err('expired', 'That code has expired.');
-  if (hashCode(code.trim()) !== row.code_hash) {
-    await db.from('email_verifications').update({ attempts: row.attempts + 1 }).eq('id', row.id);
-    return err('bad_code', 'Incorrect code.');
-  }
+  // Atomically count this guess before comparing, so parallel guesses cannot exceed the cap.
+  const { data: attempts } = await db.rpc('register_otp_attempt', { p_id: row.id });
+  if (attempts === null || attempts === undefined) return err('not_found', 'Verification not found.');
+  if (attempts > MAX_ATTEMPTS) return err('locked', 'Too many attempts. Request a new code.');
+  if (hashCode(code.trim()) !== row.code_hash) return err('bad_code', 'Incorrect code.');
   // Atomic consume: only one concurrent confirmation can win.
   const { data: consumed } = await db
     .from('email_verifications')

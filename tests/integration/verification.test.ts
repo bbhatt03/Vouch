@@ -53,4 +53,23 @@ describe('verification', () => {
     const r = await handleInbound({ From: `Jane <jane.${Date.now()}@acme.test>`, To: s.alias, SpfPass: true, DkimPass: true });
     expect(r).toMatchObject({ ok: true, data: { userId: u.id, purpose: 'work', domain: 'acme.test' } });
   });
+  it('counts parallel wrong guesses atomically', async () => {
+    const u = await createUser();
+    const email = `par.${Date.now()}@stateu.edu`;
+    const s = data(await startOtp(u.id, 'student', email));
+    const code = extractOtp((await waitForEmail(email)).text);
+    await Promise.all(Array.from({ length: 10 }, () => confirmOtp(u.id, s.verificationId, '000000')));
+    expect(await confirmOtp(u.id, s.verificationId, code)).toMatchObject({ ok: false, error: { code: 'locked' } });
+  });
+  it('invalidates earlier codes when a new one is requested', async () => {
+    const u = await createUser();
+    const first = data(await startOtp(u.id, 'student', `a.${Date.now()}@stateu.edu`));
+    data(await startOtp(u.id, 'student', `b.${Date.now()}@stateu.edu`));
+    expect(await confirmOtp(u.id, first.verificationId, '123456')).toMatchObject({ ok: false, error: { code: 'not_found' } });
+  });
+  it('rate limits code requests to 5 per hour', async () => {
+    const u = await createUser();
+    for (let i = 0; i < 5; i++) data(await startOtp(u.id, 'student', `r${i}.${Date.now()}@stateu.edu`));
+    expect(await startOtp(u.id, 'student', `r6.${Date.now()}@stateu.edu`)).toMatchObject({ ok: false, error: { code: 'rate_limited' } });
+  });
 });
