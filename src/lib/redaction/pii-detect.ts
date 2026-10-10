@@ -52,12 +52,12 @@ function area(b: RedactionBox): number {
   return b.w * b.h;
 }
 
-function overlapRatio(a: RedactionBox, b: RedactionBox): number {
+/** Fraction of `b` that is covered by `a`. */
+function coveredFraction(a: RedactionBox, b: RedactionBox): number {
   const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
   const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
   if (w <= 0 || h <= 0) return 0;
-  const smaller = Math.min(area(a), area(b));
-  return smaller > 0 ? (w * h) / smaller : 0;
+  return area(b) > 0 ? (w * h) / area(b) : 0;
 }
 
 export function detectPii(items: TextItem[], pages: PageInfo[], opts?: { fullName?: string }): RedactionBox[] {
@@ -135,7 +135,7 @@ export function detectPii(items: TextItem[], pages: PageInfo[], opts?: { fullNam
     const y1 = pg ? Math.min(pg.height, b.y + b.h + PAD) : b.y + b.h + PAD;
     const box: RedactionBox = { page: b.page, x: x0, y: y0, w: x1 - x0, h: y1 - y0, reason: b.reason };
     if (box.w <= 0 || box.h <= 0) continue;
-    if (out.some(o => o.page === box.page && overlapRatio(o, box) >= 0.9)) continue;
+    if (out.some(o => o.page === box.page && coveredFraction(o, box) >= 0.9)) continue;
     out.push(box);
   }
   return out;

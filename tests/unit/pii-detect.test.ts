@@ -43,4 +43,28 @@ describe('detectPii', () => {
     const [b] = detectPii([item('x@y.io', 0, 1)], [page]);
     expect(b.x).toBe(0); expect(b.y).toBe(0);
   });
+  it('keeps a larger box that contains an earlier smaller one', () => {
+    const header = item('Casey Morgan casey@x.edu', 72, 740, 22);
+    const items = [header, item('Built APIs', 72, 580, 10), item('Shipped things', 72, 560, 10)];
+    const r = detectPii(items, [page]);
+    expect(reasons(r)).toEqual(['email', 'name']);
+    const name = r.find(b => b.reason === 'name')!;
+    expect(name.x).toBeLessThanOrEqual(header.x);
+    expect(name.x + name.w).toBeGreaterThanOrEqual(header.x + header.w);
+  });
+  it('collapses identical boxes from different rules, keeping the first rule', () => {
+    const r = detectPii([item('www.linkedin.com/in/jordanr', 72, 500)], [page]);
+    expect(r.map(b => b.reason)).toEqual(['linkedin']);
+  });
+  it('drops a smaller box inside a kept larger box', () => {
+    expect(reasons(detectPii([item('x@y.io', 72, 500)], [page]))).toEqual(['email']);
+  });
+  it('escapes regex metacharacters in the profile name', () => {
+    expect(() => detectPii([item('C++ (Dev) work', 72, 500)], [page], { fullName: 'C++ (Dev)' })).not.toThrow();
+  });
+  it('finds the profile name on page 2', () => {
+    const pages: PageInfo[] = [page, { page: 2, width: 612, height: 792 }];
+    const r = detectPii([item('Worked with Jordan', 72, 400, 10, 2)], pages, { fullName: 'Jordan Rivera' });
+    expect(r.map(b => [b.page, b.reason])).toEqual([[2, 'name']]);
+  });
 });
