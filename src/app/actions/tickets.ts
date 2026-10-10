@@ -1,7 +1,7 @@
 'use server';
 import { z } from 'zod';
 import { requireUser } from '@/server/auth';
-import { createDraftTicket, startCheckout, NewTicketSchema, type NewTicketInput } from '@/server/tickets';
+import { createDraftTicket, startCheckout, retryCheckout as retryCheckoutServer, NewTicketSchema, type NewTicketInput } from '@/server/tickets';
 import { listReviewerCards, type ReviewerCard } from '@/server/matching';
 import { adminSupabase } from '@/lib/supabase/admin';
 import { err, ok, type Result } from '@/lib/result';
@@ -19,15 +19,9 @@ export async function submitNewReview(input: NewTicketInput): Promise<Result<{ u
 export async function retryCheckout(ticketId: string): Promise<Result<{ url: string }>> {
   const user = await requireUser();
   if (!z.string().uuid().safeParse(ticketId).success) return err('invalid_input', 'Invalid ticket.');
-  const { data: reset } = await adminSupabase()
-    .from('tickets')
-    .update({ status: 'draft', stripe_checkout_session_id: null })
-    .eq('id', ticketId)
-    .eq('applicant_id', user.id)
-    .eq('status', 'pending_payment')
-    .select('id');
-  void reset; // a ticket already in 'draft' needs no reset; startCheckout validates the state
-  return startCheckout(user.id, ticketId);
+  const { data: t } = await adminSupabase().from('tickets').select('status').eq('id', ticketId).eq('applicant_id', user.id).maybeSingle();
+  if (t?.status === 'draft') return startCheckout(user.id, ticketId);
+  return retryCheckoutServer(user.id, ticketId);
 }
 
 export async function fetchReviewerCards(companyId: string | null): Promise<Result<ReviewerCard[]>> {

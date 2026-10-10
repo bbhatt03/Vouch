@@ -120,16 +120,62 @@ export async function startCheckout(userId: string, ticketId: string): Promise<R
   return ok({ url: session.url });
 }
 
+/** Replace a stale checkout: expire the old Stripe session first so it can never be paid later. */
+export async function retryCheckout(userId: string, ticketId: string): Promise<Result<{ url: string }>> {
+  const db = adminSupabase();
+  const { data: t } = await db
+    .from('tickets')
+    .select('id,status,stripe_checkout_session_id')
+    .eq('id', ticketId)
+    .eq('applicant_id', userId)
+    .maybeSingle();
+  if (!t || t.status !== 'pending_payment') return err('bad_state', 'This ticket is not awaiting payment.');
+  const oldSession = t.stripe_checkout_session_id;
+  if (oldSession) {
+    const exp = await getPayments().expireCheckout(oldSession);
+    if (!exp.expired) return err('already_paid', 'This checkout was already paid — your review will appear shortly.');
+  }
+  let reset = db
+    .from('tickets')
+    .update({ status: 'draft', stripe_checkout_session_id: null })
+    .eq('id', ticketId)
+    .eq('applicant_id', userId)
+    .eq('status', 'pending_payment');
+  reset = oldSession ? reset.eq('stripe_checkout_session_id', oldSession) : reset.is('stripe_checkout_session_id', null);
+  const { data: rows, error } = await reset.select('id');
+  if (error) return err('db_error', 'Could not restart checkout.');
+  if (!rows || rows.length === 0) return err('bad_state', 'This ticket is already being processed.');
+  return startCheckout(userId, ticketId);
+}
+
 export async function handleCheckoutCompleted(
-  args: { sessionId: string; paymentIntentId: string },
+  args: { sessionId: string; paymentIntentId: string; ticketId?: string },
   now: Date = clockNow(),
 ): Promise<Result<{ ticketId: string; alreadyProcessed: boolean }>> {
   const db = adminSupabase();
-  const { data: t } = await db
+  let { data: t } = await db
     .from('tickets')
     .select('id,applicant_id,express')
     .eq('stripe_checkout_session_id', args.sessionId)
     .maybeSingle();
+  if (!t && args.ticketId) {
+    // Defense in depth: a session that was superseded by a retry still maps to its ticket via metadata.
+    const { data: byId } = await db
+      .from('tickets')
+      .select('id,applicant_id,express')
+      .eq('id', args.ticketId)
+      .in('status', ['draft', 'pending_payment'])
+      .maybeSingle();
+    if (byId) {
+      const { data: adopted } = await db
+        .from('tickets')
+        .update({ stripe_checkout_session_id: args.sessionId, status: 'pending_payment' })
+        .eq('id', byId.id)
+        .in('status', ['draft', 'pending_payment'])
+        .select('id');
+      if (adopted && adopted.length > 0) t = byId;
+    }
+  }
   if (!t) return err('not_found', 'No ticket for that checkout session.');
 
   const dl = deadlinesOnPayment(now, t.express);

@@ -4,7 +4,7 @@ import { env } from '@/lib/env';
 import type { PaymentsProvider } from './types';
 
 export type FakeCall = {
-  op: 'createCheckout' | 'transfer' | 'refund' | 'createConnectAccount' | 'onboardingLink' | 'getAccountStatus';
+  op: 'createCheckout' | 'expireCheckout' | 'transfer' | 'refund' | 'createConnectAccount' | 'onboardingLink' | 'getAccountStatus';
   args: unknown;
 };
 
@@ -21,6 +21,10 @@ export function createFakePayments(): PaymentsProvider {
         sessionId,
         url: `${env.appUrl()}/dev/fake-checkout?session=${sessionId}&ticket=${req.ticketId}`,
       };
+    },
+    async expireCheckout(sessionId) {
+      fakeCalls.push({ op: 'expireCheckout', args: { sessionId } });
+      return { expired: true };
     },
     async transfer(req) {
       fakeCalls.push({ op: 'transfer', args: req });

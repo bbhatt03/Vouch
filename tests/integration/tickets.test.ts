@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import { createUser, makeResume, makeReviewer, tagBySlug, admin, disableAllAutoAccept } from './helpers';
-import { createDraftTicket, startCheckout, handleCheckoutCompleted, type NewTicketInput } from '@/server/tickets';
+import { createDraftTicket, startCheckout, handleCheckoutCompleted, retryCheckout, type NewTicketInput } from '@/server/tickets';
 import { setPaymentsForTesting } from '@/server/payments';
 import { createFakePayments, fakeCalls } from '@/server/payments/fake';
 
@@ -70,5 +70,34 @@ describe('tickets', () => {
     await handleCheckoutCompleted({ sessionId: sid, paymentIntentId: 'fake_pi_2' });
     const t = await admin().from('tickets').select('status, reviewer_id').eq('id', ticketId).single();
     expect(t.data).toEqual({ status: 'claimed', reviewer_id: rev.id });
+  });
+  it('retryCheckout expires the old session and returns a new checkout url', async () => {
+    const u = await createUser(); const resumeId = await makeResume(u.id);
+    const ticketId = await draft(u.id, { ...base, resumeId, mode: 'general' });
+    await checkout(u.id, ticketId);
+    const old = (await admin().from('tickets').select('stripe_checkout_session_id').eq('id', ticketId).single()).data!.stripe_checkout_session_id!;
+    const r = await retryCheckout(u.id, ticketId);
+    expect(r.ok).toBe(true);
+    expect(fakeCalls).toContainEqual({ op: 'expireCheckout', args: { sessionId: old } });
+    const row = (await admin().from('tickets').select('status,stripe_checkout_session_id').eq('id', ticketId).single()).data!;
+    expect(row.status).toBe('pending_payment');
+    expect(row.stripe_checkout_session_id).not.toBe(old);
+    if (r.ok) expect(r.data.url).toContain('/dev/fake-checkout');
+  });
+  it('paying the old session after a retry still queues the ticket (metadata fallback)', async () => {
+    const u = await createUser(); const resumeId = await makeResume(u.id);
+    const ticketId = await draft(u.id, { ...base, resumeId, mode: 'general' });
+    await checkout(u.id, ticketId);
+    const old = (await admin().from('tickets').select('stripe_checkout_session_id').eq('id', ticketId).single()).data!.stripe_checkout_session_id!;
+    expect((await retryCheckout(u.id, ticketId)).ok).toBe(true);
+    const r = await handleCheckoutCompleted({ sessionId: old, paymentIntentId: 'fake_pi_old', ticketId });
+    expect(r).toMatchObject({ ok: true, data: { alreadyProcessed: false } });
+    expect((await admin().from('tickets').select('status').eq('id', ticketId).single()).data?.status).toBe('queued');
+  });
+  it("retryCheckout on another user's ticket is bad_state", async () => {
+    const u = await createUser(); const other = await createUser(); const resumeId = await makeResume(u.id);
+    const ticketId = await draft(u.id, { ...base, resumeId, mode: 'general' });
+    await checkout(u.id, ticketId);
+    expect(await retryCheckout(other.id, ticketId)).toMatchObject({ ok: false, error: { code: 'bad_state' } });
   });
 });

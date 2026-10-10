@@ -23,6 +23,13 @@ export function createStripePayments(secretKey: string): PaymentsProvider {
       if (!session.url) throw new Error('Stripe checkout session has no url');
       return { sessionId: session.id, url: session.url };
     },
+    async expireCheckout(sessionId) {
+      const s = await stripe.checkout.sessions.retrieve(sessionId);
+      if (s.status === 'complete') return { expired: false };
+      if (s.status === 'expired') return { expired: true };
+      await stripe.checkout.sessions.expire(sessionId);
+      return { expired: true };
+    },
     async transfer({ amountCents, destinationAccountId, ticketId, paymentIntentId }) {
       const pi = await stripe.paymentIntents.retrieve(paymentIntentId);
       const charge = typeof pi.latest_charge === 'string' ? pi.latest_charge : pi.latest_charge?.id;

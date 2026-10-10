@@ -17,10 +17,10 @@ export async function processStripeEvent(event: StripeEventLike): Promise<Out> {
   try {
     switch (event.type) {
       case 'checkout.session.completed': {
-        const s = event.data.object as { id: string; payment_status?: string; payment_intent?: string | { id: string } | null };
+        const s = event.data.object as { id: string; payment_status?: string; payment_intent?: string | { id: string } | null; metadata?: Record<string, string> | null };
         const pi = typeof s.payment_intent === 'string' ? s.payment_intent : (s.payment_intent?.id ?? null);
         if (s.payment_status !== 'paid' || !pi) return { status: 200, body: { ok: true, ignored: 'unpaid' } };
-        const r = await handleCheckoutCompleted({ sessionId: s.id, paymentIntentId: pi });
+        const r = await handleCheckoutCompleted({ sessionId: s.id, paymentIntentId: pi, ticketId: s.metadata?.ticket_id });
         if (!r.ok) {
           console.error('checkout.session.completed failed', r.error);
           return { status: 500, body: { ok: false, error: r.error.code } };
