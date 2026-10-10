@@ -16,5 +16,6 @@ export async function loginAction(_prev: AuthFormState, formData: FormData): Pro
   const supabase = await createServerSupabase();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { error: error.message };
-  redirect(safeNext(formData.get('next') as string | null));
+  const next = formData.get('next');
+  redirect(safeNext(typeof next === 'string' ? next : null));
 }

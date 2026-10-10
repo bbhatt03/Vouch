@@ -5,7 +5,8 @@ export function safeNext(n: string | null | undefined, fallback = '/applicant'):
   try {
     const u = new URL(n, 'http://x');
     if (u.origin !== 'http://x') return fallback;
-    return u.pathname + u.search;
+    const out = u.pathname + u.search;
+    return out.startsWith('//') ? fallback : out;
   } catch {
     return fallback;
   }
