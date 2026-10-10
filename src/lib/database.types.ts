@@ -387,6 +387,9 @@ isOneToOne: false
                            },
 "ticket_visible_to":
 { Args: { "p_reviewer": string,"p_ticket": Omit<Database["public"]['Tables']["tickets"]['Row'], Database["public"]['Tables']["tickets"]['ComputedFields']> }; Returns: boolean
+                           },
+"valid_role_weights":
+{ Args: { "w": Json }; Returns: boolean
                            }
           }
           Enums: {

@@ -80,4 +80,19 @@ describe('matching', () => {
     expect(card.alias).toMatch(/^Reviewer #/); expect(card.companyName).toBe('Globex');
     expect(JSON.stringify(card)).not.toContain(r.email);
   });
+  it('same reviewer cannot overrun max_slots with concurrent claims', async () => {
+    const app = await createUser();
+    const r = await makeReviewer({ maxSlots: 1 });
+    const t1 = await makeQueuedTicket(app.id, { companyDomain: 'acme.test' });
+    const t2 = await makeQueuedTicket(app.id, { companyDomain: 'acme.test' });
+    const [a, b] = await Promise.all([claimTicket(r.id, t1), claimTicket(r.id, t2)]);
+    expect([a.ok, b.ok].sort()).toEqual([false, true]);
+  });
+  it('rejects malformed role_weights at insert', async () => {
+    const app = await createUser();
+    const t = await makeQueuedTicket(app.id, { companyDomain: 'acme.test' });
+    const { data } = await admin().from('tickets').select('*').eq('id', t).single();
+    const bad = await admin().from('tickets').insert({ ...data!, id: undefined, stripe_checkout_session_id: null, role_weights: { 'not-a-uuid': 50 } });
+    expect(bad.error?.message).toMatch(/role_weights_valid/);
+  });
 });

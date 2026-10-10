@@ -71,6 +71,8 @@ create or replace function public.claim_ticket(p_ticket uuid, p_reviewer uuid, p
 language plpgsql security definer set search_path = public as $$
 declare t public.tickets;
 begin
+  -- Lock the reviewer first (profile -> ticket) so concurrent claims cannot overrun max_slots.
+  perform 1 from public.reviewer_profiles where user_id = p_reviewer for update;
   select * into t from public.tickets where id = p_ticket for update;
   if not found or t.status <> 'queued' then return false; end if;
   if not public.ticket_visible_to(t, p_reviewer) then return false; end if;
