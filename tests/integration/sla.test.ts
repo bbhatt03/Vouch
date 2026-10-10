@@ -6,6 +6,7 @@ import { submitReview } from '@/server/reviews';
 import { makeSpeechSegment } from '@/lib/dictation/transcript';
 import { setPaymentsForTesting } from '@/server/payments';
 import { createFakePayments, fakeCalls } from '@/server/payments/fake';
+import { POST as cronPost } from '@/app/api/cron/sla/route';
 beforeEach(async () => {
   setPaymentsForTesting(createFakePayments());
   fakeCalls.length = 0;
@@ -53,5 +54,37 @@ describe('SLA sweep', () => {
     const d = (await admin().from('tickets').insert({ applicant_id: app.id, resume_id: resumeId, mode: 'general', status: 'pending_payment', created_at: new Date(Date.now() - 25 * H).toISOString() }).select('id').single()).data!.id;
     const rep = await runSlaSweep(new Date());
     expect(rep.refunded).toContain(t); expect(rep.cancelled).toContain(d);
+  });
+  it('pages through all tickets when there are more than one page', async () => {
+    const app = await createUser();
+    const paidAt = new Date(Date.now() - 50 * H);
+    const ids = [await makeQueuedTicket(app.id, { companyDomain: null, paidAt }), await makeQueuedTicket(app.id, { companyDomain: null, paidAt }), await makeQueuedTicket(app.id, { companyDomain: null, paidAt })];
+    const rep = await runSlaSweep(new Date(), { pageSize: 1 });
+    for (const id of ids) expect(rep.refunded).toContain(id);
+  });
+  it('refunds a V2 child without a Stripe call and frees the parent token', async () => {
+    const app = await createUser();
+    const paidAt = new Date(Date.now() - 50 * H);
+    const parent = await makeQueuedTicket(app.id, { companyDomain: null, paidAt });
+    await admin().from('tickets').update({ v2_token_used: true, status: 'completed' }).eq('id', parent);
+    const child = await makeQueuedTicket(app.id, { companyDomain: null, paidAt, parentTicketId: parent, priceCents: 0, payoutCents: 0 });
+    const rep = await runSlaSweep(new Date());
+    expect(rep.refunded).toContain(child);
+    expect(fakeCalls.filter(c => c.op === 'refund' && (c.args as { idempotencyKey: string }).idempotencyKey === `refund:full:${child}`)).toHaveLength(0);
+    expect((await admin().from('tickets').select('v2_token_used').eq('id', parent).single()).data?.v2_token_used).toBe(false);
+  });
+  it('keeps the ticket refunded and reports an error when the refund call fails', async () => {
+    const app = await createUser();
+    const paidAt = new Date(Date.now() - 50 * H);
+    const t = await makeQueuedTicket(app.id, { companyDomain: null, paidAt });
+    setPaymentsForTesting({ ...createFakePayments(), refund: async () => { throw new Error('stripe down'); } });
+    const rep = await runSlaSweep(new Date());
+    expect(rep.refunded).toContain(t);
+    expect(rep.errors.some(e => e.ticketId === t && e.message.includes('stripe down'))).toBe(true);
+    expect((await admin().from('tickets').select('status').eq('id', t).single()).data?.status).toBe('refunded');
+  });
+  it('cron route rejects requests without the bearer secret', async () => {
+    expect((await cronPost(new Request('http://localhost/api/cron/sla', { method: 'POST' }))).status).toBe(401);
+    expect((await cronPost(new Request('http://localhost/api/cron/sla', { method: 'POST', headers: { authorization: 'Bearer nope' } }))).status).toBe(401);
   });
 });

@@ -1,12 +1,9 @@
-import { timingSafeEqual } from 'node:crypto';
 import { env } from '@/lib/env';
+import { safeEqual } from '@/server/safe-compare';
 import { handleInbound, type InboundEmail } from '@/server/verification';
 
 function secretMatches(given: string | null): boolean {
-  if (!given) return false;
-  const a = Buffer.from(given);
-  const b = Buffer.from(env.inboundSecret());
-  return a.length === b.length && timingSafeEqual(a, b);
+  return !!given && safeEqual(given, env.inboundSecret());
 }
 
 export async function POST(req: Request): Promise<Response> {

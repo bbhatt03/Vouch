@@ -1,11 +1,12 @@
 import { env } from '@/lib/env';
+import { safeEqual } from '@/server/safe-compare';
 import { runSlaSweep } from '@/server/sla-worker';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 async function handle(req: Request): Promise<Response> {
-  if (req.headers.get('authorization') !== `Bearer ${env.cronSecret()}`) {
+  if (!safeEqual(req.headers.get('authorization') ?? '', `Bearer ${env.cronSecret()}`)) {
     return Response.json({ ok: false, error: 'unauthorized' }, { status: 401 });
   }
   let now: Date | undefined;

@@ -29,46 +29,66 @@ type Row = {
 const COLUMNS =
   'id,status,created_at,hard_deadline,claim_expires_at,reassign_count,reviewer_id,applicant_id,parent_ticket_id,price_cents,refunded_cents,stripe_payment_intent_id';
 
-export async function runSlaSweep(now: Date = clockNow()): Promise<SweepReport> {
-  const db = adminSupabase();
-  const report: SweepReport = { released: [], refunded: [], cancelled: [], errors: [] };
-  const { data, error } = await db.from('tickets').select(COLUMNS).in('status', ['draft', 'pending_payment', 'queued', 'claimed']);
-  if (error) throw new Error(`sla sweep load failed: ${error.message}`);
+export const SLA_PAGE_SIZE = 500;
 
-  for (const t of (data ?? []) as Row[]) {
-    try {
-      const action = nextSlaAction(
-        {
-          status: t.status,
-          createdAt: new Date(t.created_at),
-          hardDeadline: t.hard_deadline ? new Date(t.hard_deadline) : null,
-          claimExpiresAt: t.claim_expires_at ? new Date(t.claim_expires_at) : null,
-          reassignCount: t.reassign_count,
-        },
-        now,
-      );
-      if (action.type === 'release_claim') await releaseClaim(t, now, report);
-      else if (action.type === 'refund_full') await refundFull(t, report);
-      else if (action.type === 'cancel_unpaid') {
-        const { data: row, error: e } = await db
-          .from('tickets')
-          .update({ status: 'cancelled' })
-          .eq('id', t.id)
-          .in('status', ['draft', 'pending_payment'])
-          .select('id')
-          .maybeSingle();
-        if (e) throw new Error(e.message);
-        if (row) report.cancelled.push(t.id);
+export async function runSlaSweep(now: Date = clockNow(), opts: { pageSize?: number } = {}): Promise<SweepReport> {
+  const db = adminSupabase();
+  const pageSize = opts.pageSize ?? SLA_PAGE_SIZE;
+  const report: SweepReport = { released: [], refunded: [], cancelled: [], errors: [] };
+  let from = 0;
+  for (;;) {
+    const { data, error } = await db
+      .from('tickets')
+      .select(COLUMNS)
+      .in('status', ['draft', 'pending_payment', 'queued', 'claimed'])
+      .order('created_at')
+      .order('id')
+      .range(from, from + pageSize - 1);
+    if (error) throw new Error(`sla sweep load failed: ${error.message}`);
+    const rows = (data ?? []) as Row[];
+    // Tickets that leave the active set shift later rows up, so the next offset only advances past those that stayed.
+    let stayed = 0;
+    for (const t of rows) {
+      let left = false;
+      try {
+        const action = nextSlaAction(
+          {
+            status: t.status,
+            createdAt: new Date(t.created_at),
+            hardDeadline: t.hard_deadline ? new Date(t.hard_deadline) : null,
+            claimExpiresAt: t.claim_expires_at ? new Date(t.claim_expires_at) : null,
+            reassignCount: t.reassign_count,
+          },
+          now,
+        );
+        if (action.type === 'release_claim') left = await releaseClaim(t, now, report);
+        else if (action.type === 'refund_full') left = await refundFull(t, report);
+        else if (action.type === 'cancel_unpaid') {
+          const { data: row, error: e } = await db
+            .from('tickets')
+            .update({ status: 'cancelled' })
+            .eq('id', t.id)
+            .in('status', ['draft', 'pending_payment'])
+            .select('id')
+            .maybeSingle();
+          if (e) throw new Error(e.message);
+          if (row) report.cancelled.push(t.id);
+          left = true;
+        }
+      } catch (e) {
+        report.errors.push({ ticketId: t.id, message: e instanceof Error ? e.message : String(e) });
       }
-    } catch (e) {
-      report.errors.push({ ticketId: t.id, message: e instanceof Error ? e.message : String(e) });
+      if (!left) stayed++;
     }
+    if (rows.length < pageSize) break;
+    from += stayed;
   }
   return report;
 }
 
-async function releaseClaim(t: Row, now: Date, report: SweepReport): Promise<void> {
-  if (!t.reviewer_id) return;
+/** Returns true when the ticket left the active set (status changed under us). A released ticket stays queued, so false. */
+async function releaseClaim(t: Row, now: Date, report: SweepReport): Promise<boolean> {
+  if (!t.reviewer_id || !t.claim_expires_at) return false;
   const db = adminSupabase();
   const { data: row, error } = await db
     .from('tickets')
@@ -76,16 +96,18 @@ async function releaseClaim(t: Row, now: Date, report: SweepReport): Promise<voi
     .eq('id', t.id)
     .eq('status', 'claimed')
     .eq('reviewer_id', t.reviewer_id)
+    .eq('claim_expires_at', t.claim_expires_at)
     .select('id')
     .maybeSingle();
   if (error) throw new Error(error.message);
-  if (!row) return;
+  if (!row) return false;
   report.released.push(t.id);
   await autoAssign(t.id, now);
   await broadcastQueueChanged();
+  return false;
 }
 
-async function refundFull(t: Row, report: SweepReport): Promise<void> {
+async function refundFull(t: Row, report: SweepReport): Promise<boolean> {
   const db = adminSupabase();
   const refundable = t.price_cents - t.refunded_cents;
   // DB transition first: only the winner of this conditional update touches Stripe.
@@ -97,7 +119,7 @@ async function refundFull(t: Row, report: SweepReport): Promise<void> {
     .select('id')
     .maybeSingle();
   if (error) throw new Error(error.message);
-  if (!row) return;
+  if (!row) return true;
   report.refunded.push(t.id);
 
   if (t.parent_ticket_id && t.price_cents === 0) {
@@ -105,6 +127,7 @@ async function refundFull(t: Row, report: SweepReport): Promise<void> {
     if (pe) report.errors.push({ ticketId: t.id, message: `v2 token reset failed: ${pe.message}` });
   }
 
+  let refundFailed = false;
   if (refundable > 0 && t.stripe_payment_intent_id) {
     try {
       await getPayments().refund({
@@ -113,11 +136,13 @@ async function refundFull(t: Row, report: SweepReport): Promise<void> {
         idempotencyKey: `refund:full:${t.id}`,
       });
     } catch (e) {
+      refundFailed = true;
       console.error(`MANUAL ACTION: full refund failed for ticket ${t.id}`, e);
       report.errors.push({ ticketId: t.id, message: `refund failed: ${e instanceof Error ? e.message : String(e)}` });
     }
   }
 
+  if (refundFailed) return true;
   try {
     const email = await getUserEmail(t.applicant_id);
     if (email) {
@@ -130,4 +155,5 @@ async function refundFull(t: Row, report: SweepReport): Promise<void> {
   } catch (e) {
     console.error('refund email failed', e);
   }
+  return true;
 }
