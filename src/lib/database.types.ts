@@ -351,8 +351,42 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "register_otp_attempt":
+            "claim_ticket":
+{ Args: { "p_now"?: string,"p_reviewer": string,"p_ticket": string }; Returns: boolean
+                           },
+"list_reviewer_cards":
+{ Args: { "p_company"?: string }; Returns: {
+              "alias": string,"avg_turnaround_minutes": number,"company_name": string,"tags": (string)[],"user_id": string
+            }[]
+                           },
+"match_score":
+{ Args: { "p_reviewer": string,"p_ticket": Omit<Database["public"]['Tables']["tickets"]['Row'], Database["public"]['Tables']["tickets"]['ComputedFields']> }; Returns: number
+                           },
+"pick_auto_accept_reviewer":
+{ Args: { "p_ticket": string }; Returns: string
+                           },
+"register_otp_attempt":
 { Args: { "p_id": string }; Returns: number
+                           },
+"reviewer_active_count":
+{ Args: { "p_reviewer": string }; Returns: number
+                           },
+"reviewer_eligible":
+{ Args: { "p_reviewer": string,"p_ticket": Omit<Database["public"]['Tables']["tickets"]['Row'], Database["public"]['Tables']["tickets"]['ComputedFields']> }; Returns: boolean
+                           },
+"reviewer_queue":
+{ Args: { "p_reviewer": string }; Returns: {
+              "company_name": string,"express": boolean,"express_deadline": string,"hard_deadline": string,"has_cover_letter": boolean,"industry_label": string,"is_direct": boolean,"is_v2": boolean,"match_score": number,"mode": Database["public"]['Enums']["feedback_mode"],"payout_cents": number,"role_weights": Json,"student_domain": string,"ticket_id": string
+            }[]
+                           },
+"shares_role_tag":
+{ Args: { "p_reviewer": string,"p_ticket": Omit<Database["public"]['Tables']["tickets"]['Row'], Database["public"]['Tables']["tickets"]['ComputedFields']> }; Returns: boolean
+                           },
+"sla_score":
+{ Args: { "p_reviewer": string }; Returns: number
+                           },
+"ticket_visible_to":
+{ Args: { "p_reviewer": string,"p_ticket": Omit<Database["public"]['Tables']["tickets"]['Row'], Database["public"]['Tables']["tickets"]['ComputedFields']> }; Returns: boolean
                            }
           }
           Enums: {
