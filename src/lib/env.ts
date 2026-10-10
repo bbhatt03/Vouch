@@ -1,4 +1,8 @@
 // Lazy accessors (functions, not constants) so tests can set process.env at runtime.
+function must(name: string, v: string | undefined): string {
+  if (!v) throw new Error(`Missing env ${name}`);
+  return v;
+}
 function req(name: string): string {
   const v = process.env[name];
   if (!v) throw new Error(`Missing env ${name}`);
@@ -14,8 +18,11 @@ export const env = {
   hashPepper: () => req('HASH_PEPPER'),
   cronSecret: () => req('CRON_SECRET'),
   allowTestClock: () => process.env.ALLOW_TEST_CLOCK === '1',
-  supabaseUrl: () => req('NEXT_PUBLIC_SUPABASE_URL'),
-  supabaseAnonKey: () => req('NEXT_PUBLIC_SUPABASE_ANON_KEY'),
+  // NEXT_PUBLIC_* getters MUST use literal `process.env.NEXT_PUBLIC_X` access: Next.js only
+  // inlines them into client bundles for static property access, not `process.env[name]`.
+  supabaseUrl: () => must('NEXT_PUBLIC_SUPABASE_URL', process.env.NEXT_PUBLIC_SUPABASE_URL),
+  supabaseAnonKey: () => must('NEXT_PUBLIC_SUPABASE_ANON_KEY', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
+  stripePublishableKey: (): string | undefined => process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || undefined,
   supabaseServiceKey: () => req('SUPABASE_SERVICE_ROLE_KEY'),
   smtp: () => ({
     host: req('SMTP_HOST'),
