@@ -1,5 +1,6 @@
 import 'server-only';
 import { adminSupabase } from '@/lib/supabase/admin';
+import { handleAccountUpdated } from '@/server/payouts';
 import { handleCheckoutCompleted } from '@/server/tickets';
 
 export type StripeEventLike = { id: string; type: string; data: { object: unknown } };
@@ -27,9 +28,11 @@ export async function processStripeEvent(event: StripeEventLike): Promise<Out> {
         }
         break;
       }
-      case 'account.updated':
-        // Task 15 wires handleAccountUpdated here.
+      case 'account.updated': {
+        const a = event.data.object as { id: string; payouts_enabled?: boolean };
+        await handleAccountUpdated(a.id, !!a.payouts_enabled);
         break;
+      }
       default:
         break;
     }

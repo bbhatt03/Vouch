@@ -2,6 +2,7 @@ import 'server-only';
 import { adminSupabase } from '@/lib/supabase/admin';
 import { err, ok, type Result } from '@/lib/result';
 import { requireReviewer } from './auth';
+import { monthEarningsCents } from './payouts';
 
 export async function setReviewerTags(tagIds: string[]): Promise<Result<{ count: number }>> {
   const { reviewer } = await requireReviewer();
@@ -48,10 +49,7 @@ export type ReviewerDashboard = {
 
 export async function getReviewerDashboard(reviewerId: string): Promise<ReviewerDashboard> {
   const db = adminSupabase();
-  const nowD = new Date();
-  const monthStart = new Date(Date.UTC(nowD.getUTCFullYear(), nowD.getUTCMonth(), 1)).toISOString();
-  const nextMonth = new Date(Date.UTC(nowD.getUTCFullYear(), nowD.getUTCMonth() + 1, 1)).toISOString();
-  const [{ data: rp, error }, { data: rt }, { data: active }, { data: done }] = await Promise.all([
+  const [{ data: rp, error }, { data: rt }, { data: active }, earnings] = await Promise.all([
     db.from('reviewer_profiles').select('*, companies(name)').eq('user_id', reviewerId).single(),
     db.from('reviewer_tags').select('tags(id,label,kind)').eq('reviewer_id', reviewerId),
     db
@@ -60,13 +58,7 @@ export async function getReviewerDashboard(reviewerId: string): Promise<Reviewer
       .eq('reviewer_id', reviewerId)
       .eq('status', 'claimed')
       .order('claimed_at'),
-    db
-      .from('tickets')
-      .select('reviewer_payout_cents')
-      .eq('reviewer_id', reviewerId)
-      .eq('status', 'completed')
-      .gte('submitted_at', monthStart)
-      .lt('submitted_at', nextMonth),
+    monthEarningsCents(reviewerId),
   ]);
   if (error || !rp) throw new Error('Reviewer profile not found');
   const company = rp.companies as unknown as { name: string } | null;
@@ -87,7 +79,7 @@ export async function getReviewerDashboard(reviewerId: string): Promise<Reviewer
       claimExpiresAt: t.claim_expires_at,
       mode: t.mode,
     })),
-    monthEarningsCents: (done ?? []).reduce((s, t) => s + t.reviewer_payout_cents, 0),
+    monthEarningsCents: earnings,
     payoutsEnabled: rp.payouts_enabled,
   };
 }
