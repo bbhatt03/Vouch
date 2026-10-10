@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import type { EmailOtpType } from '@supabase/supabase-js';
+import { safeNext } from '@/lib/safe-next';
 import { createServerSupabase } from '@/lib/supabase/server';
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
-  const rawNext = searchParams.get('next') ?? '/applicant';
-  const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/applicant';
+  const next = safeNext(searchParams.get('next'));
   const supabase = await createServerSupabase();
 
   const code = searchParams.get('code');

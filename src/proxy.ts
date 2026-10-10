@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { safeNext } from '@/lib/safe-next';
 import { env } from '@/lib/env';
 
 const PROTECTED = ['/applicant', '/reviewer', '/connections'];
@@ -26,7 +27,7 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = '/auth/login';
     url.search = '';
-    url.searchParams.set('next', path);
+    url.searchParams.set('next', safeNext(path + request.nextUrl.search, path));
     return NextResponse.redirect(url);
   }
   return response;
