@@ -52,6 +52,27 @@ describe('submitReview', () => {
     const row = await admin().from('tickets').select('refunded_cents, reviewer_payout_cents').eq('id', t).single();
     expect(row.data).toEqual({ refunded_cents: 1000, reviewer_payout_cents: 1200 });
   });
+  it('keeps the DB refund record and completes when the Stripe refund throws', async () => {
+    const real = createFakePayments();
+    setPaymentsForTesting({ ...real, refund: async () => { throw new Error('stripe down'); } });
+    const paidAt = new Date(Date.now() - 30 * 3600_000);
+    const { r, t } = await claimed({ express: true, paidAt });
+    const res = await submitReview(r.id, t, { pins, segments: goodSegments(), summary: '', highPotential: false });
+    expect(res.ok).toBe(true);
+    const row = await admin().from('tickets').select('status, refunded_cents, reviewer_payout_cents, payout_status').eq('id', t).single();
+    expect(row.data).toEqual({ status: 'completed', refunded_cents: 1000, reviewer_payout_cents: 1200, payout_status: 'transferred' });
+    expect((fakeCalls.find(c => c.op === 'transfer')!.args as { amountCents: number }).amountCents).toBe(1200);
+  });
+  it('rolls back cleanly to claimed when an insert fails', async () => {
+    const { r, t } = await claimed();
+    // Seam: a pre-existing reviews row makes the final insert violate its primary key.
+    await admin().from('reviews').insert({ ticket_id: t, summary: 'stale' });
+    const res = await submitReview(r.id, t, { pins, segments: goodSegments(), summary: '', highPotential: false });
+    expect(res).toMatchObject({ ok: false, error: { code: 'internal' } });
+    expect((await admin().from('tickets').select('status, submitted_at').eq('id', t).single()).data).toEqual({ status: 'claimed', submitted_at: null });
+    expect((await admin().from('review_pins').select('id').eq('ticket_id', t)).data).toHaveLength(0);
+    expect((await admin().from('review_transcripts').select('ticket_id').eq('ticket_id', t)).data).toHaveLength(0);
+  });
   it('creates a pending connection for high-potential candidates', async () => {
     const { app, r, t } = await claimed();
     const res = await submitReview(r.id, t, { pins, segments: goodSegments(), summary: '', highPotential: true });

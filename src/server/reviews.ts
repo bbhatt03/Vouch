@@ -55,7 +55,7 @@ export async function submitReview(
   const db = adminSupabase();
   const { data: t } = await db
     .from('tickets')
-    .select('id,status,reviewer_id,applicant_id,express,express_deadline,hard_deadline,claimed_at,paid_at,stripe_payment_intent_id,reviewer_payout_cents,refunded_cents')
+    .select('id,status,reviewer_id,applicant_id,express,express_deadline,hard_deadline,claimed_at,paid_at,parent_ticket_id,stripe_payment_intent_id,reviewer_payout_cents,refunded_cents')
     .eq('id', ticketId)
     .maybeSingle();
   if (!t || t.reviewer_id !== reviewerId) return err('not_assigned', 'This review is not assigned to you.');
@@ -78,11 +78,16 @@ export async function submitReview(
     .select('id');
   if (!moved?.length) return err('too_late', 'This review can no longer be submitted.');
 
+  // Rolling back is only safe before any money moves; this is the single rollback point.
   const rollback = async () => {
-    await db.from('review_pins').delete().eq('ticket_id', ticketId);
-    await db.from('review_transcripts').delete().eq('ticket_id', ticketId);
-    await db.from('reviews').delete().eq('ticket_id', ticketId);
-    await db.from('tickets').update({ status: 'claimed', submitted_at: null }).eq('id', ticketId).eq('status', 'submitted');
+    const steps = [
+      db.from('review_pins').delete().eq('ticket_id', ticketId),
+      db.from('review_transcripts').delete().eq('ticket_id', ticketId),
+      db.from('reviews').delete().eq('ticket_id', ticketId),
+    ];
+    for (const r of await Promise.all(steps)) if (r.error) console.error('submitReview rollback cleanup failed', ticketId, r.error.message);
+    const back = await db.from('tickets').update({ status: 'claimed', submitted_at: null }).eq('id', ticketId).eq('status', 'submitted');
+    if (back.error) console.error('MANUAL ACTION: submitReview rollback could not restore claimed status for ticket', ticketId, back.error.message);
   };
 
   const late = isExpressLate({ express: t.express, expressDeadline: t.express_deadline ? new Date(t.express_deadline) : null }, now);
@@ -101,22 +106,36 @@ export async function submitReview(
     const rv = await db.from('reviews').insert({ ticket_id: ticketId, summary, high_potential: highPotential, submitted_at: now.toISOString() });
     if (rv.error) throw new Error(rv.error.message);
 
-    if (late && t.stripe_payment_intent_id) {
-      await getPayments().refund({
-        paymentIntentId: t.stripe_payment_intent_id,
-        amountCents: EXPRESS_REFUND_CENTS,
-        idempotencyKey: `refund:express:${ticketId}`,
-      });
+    if (late) {
+      // Record the refund in the DB first, so it can never be lost or double-applied.
       const u = await db
         .from('tickets')
         .update({ refunded_cents: t.refunded_cents + EXPRESS_REFUND_CENTS, reviewer_payout_cents: t.reviewer_payout_cents - EXPRESS_REFUND_CENTS })
-        .eq('id', ticketId);
-      if (u.error) throw new Error(u.error.message);
+        .eq('id', ticketId)
+        .eq('status', 'submitted')
+        .eq('refunded_cents', t.refunded_cents)
+        .select('id');
+      if (u.error || !u.data?.length) throw new Error(u.error?.message ?? 'express refund bookkeeping update matched no row');
     }
   } catch (e) {
     console.error('submitReview failed', ticketId, e);
     await rollback();
     return err('internal', 'Could not submit the review. Please try again.');
+  }
+
+  // Past this point money may move: never roll back.
+  if (late) {
+    try {
+      let paymentIntentId = t.stripe_payment_intent_id;
+      if (!paymentIntentId && t.parent_ticket_id) {
+        const { data: parent } = await db.from('tickets').select('stripe_payment_intent_id').eq('id', t.parent_ticket_id).maybeSingle();
+        paymentIntentId = parent?.stripe_payment_intent_id ?? null;
+      }
+      if (!paymentIntentId) throw new Error('no payment intent found');
+      await getPayments().refund({ paymentIntentId, amountCents: EXPRESS_REFUND_CENTS, idempotencyKey: `refund:express:${ticketId}` });
+    } catch (e) {
+      console.error(`MANUAL ACTION: express refund failed for ticket ${ticketId} (DB already records it; retry with key refund:express:${ticketId})`, e);
+    }
   }
 
   // Turnaround stat (best effort).
@@ -127,7 +146,16 @@ export async function submitReview(
     await db.from('reviewer_profiles').update({ avg_turnaround_minutes: Math.round(old == null ? m : 0.75 * old + 0.25 * m) }).eq('user_id', reviewerId);
   }
 
-  await db.from('tickets').update({ status: 'completed' }).eq('id', ticketId).eq('status', 'submitted');
+  let completedErr: string | null = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const c = await db.from('tickets').update({ status: 'completed' }).eq('id', ticketId).eq('status', 'submitted').select('id');
+    completedErr = c.error?.message ?? (c.data?.length ? null : 'completed update matched no row');
+    if (!completedErr) break;
+  }
+  if (completedErr) {
+    console.error('MANUAL ACTION: review saved but ticket could not be marked completed', ticketId, completedErr);
+    return err('internal', 'Your review was saved but could not be finalized. Please contact support.');
+  }
   try {
     const paid = await payoutForTicket(ticketId);
     if (!paid.ok) console.error('payout after submit failed', ticketId, paid.error);
@@ -137,11 +165,12 @@ export async function submitReview(
 
   let connectionId: string | null = null;
   if (highPotential) {
-    const { data: c } = await db
+    const { data: c, error: cErr } = await db
       .from('connections')
       .insert({ ticket_id: ticketId, applicant_id: t.applicant_id, reviewer_id: reviewerId })
       .select('id')
       .single();
+    if (cErr) console.error('connection insert failed', ticketId, cErr.message);
     connectionId = c?.id ?? null;
   }
 
@@ -164,7 +193,11 @@ export async function submitReview(
   } catch (e) {
     console.error('review emails failed', e);
   }
-  await broadcastQueueChanged();
+  try {
+    await broadcastQueueChanged();
+  } catch (e) {
+    console.error('broadcast failed', e);
+  }
   return ok({ connectionId });
 }
 
