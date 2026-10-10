@@ -7,7 +7,7 @@ test('sign up with any email, confirm, toggle modes, log out', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Applicant Dashboard' })).toBeVisible();
   await expect(page.getByTestId('student-badge')).toHaveCount(0);
   await page.getByRole('button', { name: 'Reviewer Mode' }).click();
-  await expect(page).toHaveURL(/\/reviewer/);
+  await expect(page).toHaveURL(/\/reviewer\/verify/);
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL('http://localhost:3100/');
 });
