@@ -148,8 +148,13 @@ export async function handleCheckoutCompleted(
   if (error) return err('db_error', 'Could not record the payment.');
   if (!updated || updated.length === 0) return ok({ ticketId: t.id, alreadyProcessed: true });
 
-  await autoAssign(t.id, now);
-  await broadcastQueueChanged();
+  // The ticket is already queued; a matching/realtime hiccup must not fail payment recording.
+  try {
+    await autoAssign(t.id, now);
+    await broadcastQueueChanged();
+  } catch (e) {
+    console.error('post-payment matching failed', e);
+  }
 
   try {
     const email = await getUserEmail(t.applicant_id);
