@@ -354,6 +354,11 @@ isOneToOne: false
             "claim_ticket":
 { Args: { "p_now"?: string,"p_reviewer": string,"p_ticket": string }; Returns: boolean
                            },
+"get_counterpart_identity":
+{ Args: { "p_connection": string }; Returns: {
+              "company_name": string,"counterpart_role": string,"email": string,"full_name": string,"student_domain": string
+            }[]
+                           },
 "list_reviewer_cards":
 { Args: { "p_company"?: string }; Returns: {
               "alias": string,"avg_turnaround_minutes": number,"company_name": string,"tags": (string)[],"user_id": string

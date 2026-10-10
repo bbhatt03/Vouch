@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { requireUser } from '@/server/auth';
+import { countPendingForApplicant } from '@/server/connections';
 import { ModeToggle } from './ModeToggle';
 
 const NAV = {
@@ -16,8 +17,9 @@ const NAV = {
 } as const;
 
 export async function AppHeader() {
-  const { profile } = await requireUser();
+  const { id, profile } = await requireUser();
   const mode = profile.active_mode;
+  const pendingConnections = await countPendingForApplicant(id);
   return (
     <header className="flex flex-wrap items-center gap-4 border-b px-6 py-3">
       <Link href={mode === 'reviewer' ? '/reviewer' : '/applicant'} className="text-lg font-bold">
@@ -30,7 +32,14 @@ export async function AppHeader() {
             {label}
           </Link>
         ))}
-        <Link href="/connections">Connections</Link>
+        <Link href="/connections">
+          Connections
+          {pendingConnections > 0 && (
+            <span data-testid="connections-badge" className="ml-1 rounded-full bg-foreground px-1.5 text-xs text-background">
+              {pendingConnections}
+            </span>
+          )}
+        </Link>
       </nav>
       <div className="ml-auto flex items-center gap-3">
         {profile.student_verified_at && (
