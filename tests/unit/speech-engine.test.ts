@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- fake recognizer mirrors the untyped browser handler slots */
 import { describe, it, expect } from 'vitest';
 import { createSpeechEngine, mapSpeechError, isSpeechSupported, type RecognitionLike, type SpeechEvent } from '@/lib/dictation/speech-engine';
 class FakeRec implements RecognitionLike {

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- code runs in the browser page context against untyped window globals */
 import type { Page } from '@playwright/test';
 export async function installMockSpeech(page: Page) {
   await page.addInitScript(() => {
