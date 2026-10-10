@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CampusCue
 
-## Getting Started
+CampusCue is a peer resume-review marketplace. Applicants (typically students) upload a resume, which is redacted entirely in the browser before anything leaves their machine, and order a review from a verified working professional: either general feedback or a specialized review matched to a target company, industry and weighted role mix. Reviewers annotate the resume with pins and record spoken feedback through the browser's speech recognition, with authenticity checks that keep the feedback human and original.
 
-First, run the development server:
+Reviewers earn per review through Stripe Connect payouts. Optional add-ons include Priority Express (24h), a cover letter / cold DM audit, direct reviewer selection and a V2 re-review token. When a reviewer flags a high-potential candidate, the applicant can accept a connection, which unmasks both parties and opens a chat. SLAs, reassignments and automatic refunds are enforced by a background sweep.
+
+The full design lives in [`docs/superpowers/specs/2026-10-10-campuscue-design.md`](docs/superpowers/specs/2026-10-10-campuscue-design.md).
+
+## Prerequisites
+
+- Node 24 and npm
+- Docker Desktop, running (local Supabase stack)
+- Optional: Stripe CLI for real Stripe test mode: `brew install stripe/stripe-cli/stripe`
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local
+npm run db:start        # copy anon + service_role keys into .env.local
+npm run db:reset        # migrations + seed
+npm run seed:demo       # optional demo accounts
+npm run dev:all         # web + SLA worker on http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Mail catcher (Mailpit): http://127.0.0.1:54324. Confirmation and OTP emails land here.
+- Supabase Studio: http://127.0.0.1:54323
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+With no Stripe keys the app uses a built-in fake payments provider (a "Test checkout" page and a fake Connect onboarding), so the whole flow works offline.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`npm run seed:demo` is idempotent and creates `applicant@demo.test` (student-verified), `reviewer.acme@demo.test` (payouts enabled) and `reviewer.globex@demo.test`. It prints the accounts and the shared local demo password.
 
-## Learn More
+## Adding your keys at the end
 
-To learn more about Next.js, take a look at the following resources:
+### Stripe (test mode)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. In `.env.local` set:
+   - `STRIPE_SECRET_KEY` (`sk_test_...`)
+   - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (`pk_test_...`)
+   - `STRIPE_WEBHOOK_SECRET`: the `whsec_...` value printed by `stripe listen` (run `stripe login` once first).
+2. Enable **Connect** in the Stripe dashboard (test mode), required for reviewer payouts.
+3. Run `npm run dev:all:stripe` (web + SLA worker + `stripe listen` forwarding to `/api/stripe/webhook`).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+If `PAYMENTS_PROVIDER` is unset, the app uses Stripe when `STRIPE_SECRET_KEY` is set and the fake provider otherwise. Set `PAYMENTS_PROVIDER=fake` to force the fake one.
 
-## Deploy on Vercel
+### Production (later)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Supabase:** create a project; set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`; push the migrations in `supabase/migrations`.
+- **Email:** Resend SMTP credentials in `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`; also configure Supabase Auth SMTP.
+- **Storage:** resumes use Supabase Storage. To use Cloudflare R2 (or any S3-compatible store), swap the storage calls in `src/server/resumes.ts` for an S3 client.
+- **`HASH_PEPPER`:** a long random secret. Changing it invalidates all stored email hashes.
+- **`CRON_SECRET`:** set it and schedule `POST /api/cron/sla` with `Authorization: Bearer $CRON_SECRET` (for example Vercel Cron every minute). Never set `ALLOW_TEST_CLOCK` in production.
+- Also set `APP_URL`, `INBOUND_EMAIL_DOMAIN` and `INBOUND_SECRET` for inbound-email verification.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Testing
+
+```bash
+npm run typecheck && npm run lint
+npm test                       # unit + integration (needs local Supabase)
+npm run test:e2e               # Playwright on :3100, fake payments; Stripe spec is skipped
+E2E_PAYMENTS=stripe npm run test:e2e -- stripe-checkout   # needs Stripe test keys and `npm run stripe:listen`
+```
+
+## Architecture
+
+One Next.js 16 App Router app. Business logic is in `src/server/*` (server-only modules used by server actions and route handlers) and pure, unit-tested modules in `src/lib/*`. Local Supabase provides Postgres with RLS, Auth, Realtime, Storage and the mail catcher. Matching, eligibility and the atomic claim are Postgres functions. Payments sit behind a `PaymentsProvider` interface with Stripe and fake implementations. `scripts/worker.ts` calls the SLA sweep every minute locally.
+
+## Privacy guarantees
+
+- **Redaction:** PII detection, burn-in and rasterization happen in the browser. The original PDF is never uploaded; the server rejects any PDF that still has extractable text or metadata.
+- **Hashing:** work and student emails are never stored. Only `sha256(HASH_PEPPER + lower(trim(email)))` and the domain are kept.
+- **Zero audio:** speech recognition runs in the browser. CampusCue stores only the text segments, never audio. Note that Chrome's Web Speech API sends audio to the browser vendor's speech service.
+
+## Known limitations
+
+- Dictation authenticity checks capture client-side and are re-validated server-side, but a determined user could forge segments. This is friction, not proof.
+- Rasterized redaction makes PDFs larger and removes text selectability.
+- Inbound-email verification cannot be truly exercised on localhost; it is covered by simulation (`scripts/simulate-inbound.ts`).
+- Stripe Connect must be enabled on your Stripe test account for payouts.
+- Out of scope for v1: admin console, reviewer ratings, adding companies via UI, Deepgram fallback, pgvector, mobile-native apps, production deploy automation.
