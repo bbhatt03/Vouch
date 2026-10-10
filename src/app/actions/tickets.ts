@@ -1,7 +1,7 @@
 'use server';
 import { z } from 'zod';
 import { requireUser } from '@/server/auth';
-import { createDraftTicket, startCheckout, retryCheckout as retryCheckoutServer, NewTicketSchema, type NewTicketInput } from '@/server/tickets';
+import { createDraftTicket, createV2Ticket, startCheckout, retryCheckout as retryCheckoutServer, NewTicketSchema, type NewTicketInput } from '@/server/tickets';
 import { listReviewerCards, type ReviewerCard } from '@/server/matching';
 import { adminSupabase } from '@/lib/supabase/admin';
 import { err, ok, type Result } from '@/lib/result';
@@ -32,4 +32,12 @@ export async function fetchReviewerCards(companyId: string | null): Promise<Resu
   } catch {
     return err('internal', 'Could not load reviewers.');
   }
+}
+
+export async function submitV2(parentTicketId: string, resumeId: string): Promise<Result<{ ticketId: string }>> {
+  const user = await requireUser();
+  if (!z.string().uuid().safeParse(parentTicketId).success || !z.string().uuid().safeParse(resumeId).success) {
+    return err('invalid_input', 'Invalid request.');
+  }
+  return createV2Ticket(user.id, parentTicketId, resumeId);
 }

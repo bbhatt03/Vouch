@@ -1,6 +1,10 @@
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/server/auth';
 import { getApplicantTicket } from '@/server/tickets';
+import Link from 'next/link';
+import { getReviewResult } from '@/server/reviews';
+import { ReviewResultView } from '@/components/ReviewResultView';
+import { EXPRESS_REFUND_CENTS } from '@/lib/pricing';
 import { getResumeSignedUrl } from '@/server/resumes';
 import { now } from '@/lib/clock';
 import { timeRemaining, type TicketStatus } from '@/lib/sla';
@@ -32,6 +36,9 @@ export default async function ReviewDetailsPage({
   const preview = await getResumeSignedUrl(user.id, t.resumeId);
   const current = now();
   const weights = t.roleWeights.map((r) => `${r.weight}% ${r.label}`).join(' / ');
+  const result = t.status === 'completed' || t.status === 'submitted' ? await getReviewResult(user.id, id) : null;
+  const eligibleV2 = t.status === 'completed' && t.v2Token && !t.v2TokenUsed;
+  const expressRefunded = t.status === 'completed' && t.express && t.refundedCents === EXPRESS_REFUND_CENTS;
   const terminal = ['refunded', 'cancelled'].includes(t.status);
 
   return (
@@ -48,6 +55,11 @@ export default async function ReviewDetailsPage({
         <StatusBadge status={t.status} />
         {t.express && <span className="rounded border px-2 py-0.5 text-xs">Priority Express</span>}
       </div>
+      {t.parentTicketId && (
+        <p data-testid="v2-parent" className="mb-2 text-sm">
+          V2 of <Link href={`/applicant/reviews/${t.parentTicketId}`} className="underline">the original review</Link>
+        </p>
+      )}
       {weights && <p data-testid="role-weights" className="mb-2 text-sm">{weights}</p>}
       {t.reviewerAlias && <p data-testid="reviewer-alias" className="mb-2 text-sm">Matched to {t.reviewerAlias}</p>}
       <p className="mb-4 text-sm">🔒 All PII masked (name, contact, links hidden)</p>
@@ -63,7 +75,9 @@ export default async function ReviewDetailsPage({
       )}
       {terminal && (
         <p className="mb-4 text-sm">
-          {t.status === 'refunded' ? `Refunded ${formatCents(t.refundedCents)}.` : 'This order was cancelled.'}
+          {t.status === 'refunded'
+            ? `Refunded ${formatCents(t.refundedCents)} — no reviewer completed this in time.`
+            : 'This order was cancelled.'}
         </p>
       )}
 
@@ -72,6 +86,24 @@ export default async function ReviewDetailsPage({
           {t.expressDeadline && <li>Express deadline: {new Date(t.expressDeadline).toLocaleString()} ({timeRemaining(new Date(t.expressDeadline), current)} left)</li>}
           {t.hardDeadline && <li>Final deadline: {new Date(t.hardDeadline).toLocaleString()} ({timeRemaining(new Date(t.hardDeadline), current)} left)</li>}
         </ul>
+      )}
+
+      {expressRefunded && (
+        <p data-testid="express-refund" className="mb-4 text-sm">
+          Express fee refunded ({formatCents(EXPRESS_REFUND_CENTS)}) — review arrived after 24h.
+        </p>
+      )}
+
+      {result && preview.ok && (
+        <div className="mb-4">
+          <ReviewResultView url={preview.data.url} pins={result.pins} segments={result.segments} summary={result.summary} reviewerAlias={t.reviewerAlias} />
+        </div>
+      )}
+
+      {eligibleV2 && (
+        <Link href={`/applicant/reviews/${id}/v2`} className="mb-4 inline-block rounded bg-foreground px-4 py-2 text-sm text-background">
+          Submit revised draft (V2)
+        </Link>
       )}
 
       {preview.ok && (

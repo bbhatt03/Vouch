@@ -4,7 +4,7 @@ import { adminSupabase } from '@/lib/supabase/admin';
 import { env } from '@/lib/env';
 import { now as clockNow } from '@/lib/clock';
 import { err, ok, type Result } from '@/lib/result';
-import { quote, type Quote, type QuoteOptions } from '@/lib/pricing';
+import { quote, V2_CHILD_PAYOUT_CENTS, type Quote, type QuoteOptions } from '@/lib/pricing';
 import { deadlinesOnPayment, type TicketStatus } from '@/lib/sla';
 import { normalizeWeights } from '@/lib/match-score';
 import { getPayments } from '@/server/payments';
@@ -308,4 +308,83 @@ export async function getUserEmail(userId: string): Promise<string | null> {
   const { data, error } = await adminSupabase().auth.admin.getUserById(userId);
   if (error) return null;
   return data.user?.email ?? null;
+}
+
+/** Free re-review of a completed ticket, locked to the same reviewer. Consumes the parent's V2 token exactly once. */
+export async function createV2Ticket(
+  userId: string,
+  parentTicketId: string,
+  resumeId: string,
+  now: Date = clockNow(),
+): Promise<Result<{ ticketId: string }>> {
+  const db = adminSupabase();
+  const { data: parent } = await db.from('tickets').select('*').eq('id', parentTicketId).eq('applicant_id', userId).maybeSingle();
+  if (!parent) return err('not_found', 'Ticket not found.');
+  if (parent.status !== 'completed' || !parent.v2_token || parent.v2_token_used || !parent.reviewer_id) {
+    return err('not_eligible', 'This ticket is not eligible for a V2 re-review.');
+  }
+  const { data: resume } = await db.from('resumes').select('id').eq('id', resumeId).eq('owner_id', userId).maybeSingle();
+  if (!resume) return err('resume_not_found', 'Resume not found.');
+
+  // Claim the token first: only one concurrent caller can flip false → true.
+  const { data: claimed, error: claimError } = await db
+    .from('tickets')
+    .update({ v2_token_used: true })
+    .eq('id', parentTicketId)
+    .eq('v2_token_used', false)
+    .select('id');
+  if (claimError) return err('db_error', 'Could not start the V2 re-review.');
+  if (!claimed || claimed.length === 0) return err('not_eligible', 'This ticket is not eligible for a V2 re-review.');
+
+  const dl = deadlinesOnPayment(now, false);
+  const { data: child, error: insertError } = await db
+    .from('tickets')
+    .insert({
+      applicant_id: userId,
+      resume_id: resumeId,
+      mode: parent.mode,
+      company_id: parent.company_id,
+      industry_tag_id: parent.industry_tag_id,
+      role_weights: parent.role_weights,
+      direct_reviewer_id: parent.reviewer_id,
+      express: false,
+      cover_letter_text: null,
+      v2_token: false,
+      status: 'queued',
+      parent_ticket_id: parentTicketId,
+      price_cents: 0,
+      platform_fee_cents: 0,
+      reviewer_payout_cents: V2_CHILD_PAYOUT_CENTS,
+      paid_at: now.toISOString(),
+      hard_deadline: dl.hardDeadline.toISOString(),
+      express_deadline: null,
+      stripe_payment_intent_id: parent.stripe_payment_intent_id,
+    })
+    .select('id')
+    .single();
+  if (insertError || !child) {
+    const { error: revertError } = await db.from('tickets').update({ v2_token_used: false }).eq('id', parentTicketId);
+    if (revertError) console.error('could not revert v2_token_used after failed child insert', parentTicketId, revertError);
+    return err('db_error', 'Could not create the V2 re-review.');
+  }
+
+  try {
+    await autoAssign(child.id, now);
+    await broadcastQueueChanged();
+  } catch (e) {
+    console.error('V2 matching failed', e);
+  }
+  try {
+    const email = await getUserEmail(parent.reviewer_id);
+    if (email) {
+      await sendMail({
+        to: email,
+        subject: 'A V2 revision is waiting for you',
+        text: `An applicant you reviewed has submitted a revised draft. Open your queue: ${env.appUrl()}/reviewer`,
+      });
+    }
+  } catch (e) {
+    console.error('V2 email failed', e);
+  }
+  return ok({ ticketId: child.id });
 }
