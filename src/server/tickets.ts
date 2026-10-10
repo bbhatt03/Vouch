@@ -1,0 +1,260 @@
+import 'server-only';
+import { z } from 'zod';
+import { adminSupabase } from '@/lib/supabase/admin';
+import { env } from '@/lib/env';
+import { now as clockNow } from '@/lib/clock';
+import { err, ok, type Result } from '@/lib/result';
+import { quote, type Quote, type QuoteOptions } from '@/lib/pricing';
+import { deadlinesOnPayment, type TicketStatus } from '@/lib/sla';
+import { normalizeWeights } from '@/lib/match-score';
+import { getPayments } from '@/server/payments';
+import { autoAssign } from '@/server/matching';
+import { broadcastQueueChanged } from '@/server/realtime';
+import { sendMail } from '@/server/mailer';
+
+export const NewTicketSchema = z.object({
+  resumeId: z.string().uuid(),
+  mode: z.enum(['general', 'specialized']),
+  companyId: z.string().uuid().nullable(),
+  industryTagId: z.string().uuid().nullable(),
+  roleWeights: z.record(z.string().uuid(), z.number().min(0).max(100)), // tagId → weight
+  directReviewerId: z.string().uuid().nullable(),
+  express: z.boolean(),
+  coverLetterText: z.string().trim().max(5000).nullable(),
+  v2Token: z.boolean(),
+});
+export type NewTicketInput = z.infer<typeof NewTicketSchema>;
+
+export async function createDraftTicket(userId: string, input: NewTicketInput): Promise<Result<{ ticketId: string; quote: Quote }>> {
+  const parsed = NewTicketSchema.safeParse(input);
+  if (!parsed.success) return err('invalid_input', 'Some ticket details are invalid.');
+  const v = parsed.data;
+  const db = adminSupabase();
+
+  const { data: resume } = await db.from('resumes').select('id').eq('id', v.resumeId).eq('owner_id', userId).maybeSingle();
+  if (!resume) return err('resume_not_found', 'Resume not found.');
+
+  let roleWeights: Record<string, number> = {};
+  if (v.mode === 'specialized') {
+    const ids = Object.keys(v.roleWeights);
+    if (ids.length < 1 || ids.length > 3) return err('invalid_roles', 'Choose 1 to 3 target roles.');
+    const { data: tags } = await db.from('tags').select('id').in('id', ids).eq('kind', 'role');
+    if ((tags ?? []).length !== ids.length) return err('invalid_roles', 'Choose valid target roles.');
+    roleWeights = normalizeWeights(v.roleWeights);
+  }
+
+  if (v.industryTagId) {
+    const { data: industry } = await db.from('tags').select('id').eq('id', v.industryTagId).eq('kind', 'industry').maybeSingle();
+    if (!industry) return err('invalid_industry', 'Choose a valid industry.');
+  }
+
+  if (v.directReviewerId) {
+    const { data: rev } = await db
+      .from('reviewer_profiles')
+      .select('user_id,company_id,status')
+      .eq('user_id', v.directReviewerId)
+      .maybeSingle();
+    if (!rev || rev.status !== 'active' || rev.user_id === userId || (v.companyId && rev.company_id !== v.companyId)) {
+      return err('invalid_reviewer', 'That reviewer is not available.');
+    }
+  }
+
+  const coverLetterText = v.coverLetterText && v.coverLetterText.length > 0 ? v.coverLetterText : null;
+  const q = quote({ direct: v.directReviewerId !== null, express: v.express, coverLetter: coverLetterText !== null, v2Token: v.v2Token });
+  const { data, error } = await db
+    .from('tickets')
+    .insert({
+      applicant_id: userId,
+      resume_id: v.resumeId,
+      mode: v.mode,
+      company_id: v.companyId,
+      industry_tag_id: v.industryTagId,
+      role_weights: roleWeights,
+      direct_reviewer_id: v.directReviewerId,
+      express: v.express,
+      cover_letter_text: coverLetterText,
+      v2_token: v.v2Token,
+      status: 'draft',
+      price_cents: q.priceCents,
+      platform_fee_cents: q.platformFeeCents,
+      reviewer_payout_cents: q.reviewerPayoutCents,
+      deferred_payout_cents: q.deferredPayoutCents,
+    })
+    .select('id')
+    .single();
+  if (error || !data) return err('db_error', 'Could not create the ticket.');
+  return ok({ ticketId: data.id, quote: q });
+}
+
+/** Server-side quote recomputed from the options stored on the ticket (never from client input). */
+export function quoteOptionsOf(t: { direct_reviewer_id: string | null; express: boolean; cover_letter_text: string | null; v2_token: boolean }): QuoteOptions {
+  return { direct: t.direct_reviewer_id !== null, express: t.express, coverLetter: t.cover_letter_text !== null, v2Token: t.v2_token };
+}
+
+export async function startCheckout(userId: string, ticketId: string): Promise<Result<{ url: string }>> {
+  const db = adminSupabase();
+  const { data: t } = await db
+    .from('tickets')
+    .select('id,status,direct_reviewer_id,express,cover_letter_text,v2_token')
+    .eq('id', ticketId)
+    .eq('applicant_id', userId)
+    .maybeSingle();
+  if (!t) return err('not_found', 'Ticket not found.');
+  if (t.status !== 'draft') return err('bad_state', 'This ticket is already being processed.');
+
+  const q = quote(quoteOptionsOf(t));
+  const base = env.appUrl();
+  const session = await getPayments().createCheckout({
+    ticketId,
+    lineItems: q.lineItems,
+    successUrl: `${base}/applicant/reviews/${ticketId}?paid=1`,
+    cancelUrl: `${base}/applicant/reviews/new?cancelled=1`,
+  });
+  const { data: updated } = await db
+    .from('tickets')
+    .update({ status: 'pending_payment', stripe_checkout_session_id: session.sessionId })
+    .eq('id', ticketId)
+    .eq('status', 'draft')
+    .select('id');
+  if (!updated || updated.length === 0) return err('bad_state', 'This ticket is already being processed.');
+  return ok({ url: session.url });
+}
+
+export async function handleCheckoutCompleted(
+  args: { sessionId: string; paymentIntentId: string },
+  now: Date = clockNow(),
+): Promise<Result<{ ticketId: string; alreadyProcessed: boolean }>> {
+  const db = adminSupabase();
+  const { data: t } = await db
+    .from('tickets')
+    .select('id,applicant_id,express')
+    .eq('stripe_checkout_session_id', args.sessionId)
+    .maybeSingle();
+  if (!t) return err('not_found', 'No ticket for that checkout session.');
+
+  const dl = deadlinesOnPayment(now, t.express);
+  const { data: updated, error } = await db
+    .from('tickets')
+    .update({
+      status: 'queued',
+      paid_at: now.toISOString(),
+      stripe_payment_intent_id: args.paymentIntentId,
+      hard_deadline: dl.hardDeadline.toISOString(),
+      express_deadline: dl.expressDeadline?.toISOString() ?? null,
+    })
+    .eq('id', t.id)
+    .eq('status', 'pending_payment')
+    .select('id');
+  if (error) return err('db_error', 'Could not record the payment.');
+  if (!updated || updated.length === 0) return ok({ ticketId: t.id, alreadyProcessed: true });
+
+  await autoAssign(t.id, now);
+  await broadcastQueueChanged();
+
+  try {
+    const email = await getUserEmail(t.applicant_id);
+    if (email) {
+      const link = `${env.appUrl()}/applicant/reviews/${t.id}`;
+      await sendMail({
+        to: email,
+        subject: 'Your CampusCue review is in the queue',
+        text: `Payment received. A verified reviewer will pick up your resume soon. Track it here: ${link}`,
+      });
+    }
+  } catch (e) {
+    console.error('queued email failed', e);
+  }
+  return ok({ ticketId: t.id, alreadyProcessed: false });
+}
+
+export type ApplicantTicket = {
+  id: string;
+  status: TicketStatus;
+  mode: 'general' | 'specialized';
+  companyName: string | null;
+  roleWeights: { label: string; weight: number }[];
+  reviewerAlias: string | null;
+  express: boolean;
+  hardDeadline: string | null;
+  expressDeadline: string | null;
+  priceCents: number;
+  refundedCents: number;
+  createdAt: string;
+  v2Token: boolean;
+  v2TokenUsed: boolean;
+  parentTicketId: string | null;
+  resumeId: string;
+};
+
+type TicketRow = {
+  id: string;
+  status: TicketStatus;
+  mode: 'general' | 'specialized';
+  company_id: string | null;
+  role_weights: unknown;
+  reviewer_id: string | null;
+  express: boolean;
+  hard_deadline: string | null;
+  express_deadline: string | null;
+  price_cents: number;
+  refunded_cents: number;
+  created_at: string;
+  v2_token: boolean;
+  v2_token_used: boolean;
+  parent_ticket_id: string | null;
+  resume_id: string;
+};
+
+async function toApplicantTickets(rows: TicketRow[]): Promise<ApplicantTicket[]> {
+  if (rows.length === 0) return [];
+  const db = adminSupabase();
+  const companyIds = [...new Set(rows.map((r) => r.company_id).filter((x): x is string => !!x))];
+  const reviewerIds = [...new Set(rows.map((r) => r.reviewer_id).filter((x): x is string => !!x))];
+  const tagIds = [...new Set(rows.flatMap((r) => Object.keys((r.role_weights ?? {}) as Record<string, number>)))];
+  const [companies, reviewers, tags] = await Promise.all([
+    companyIds.length ? db.from('companies').select('id,name').in('id', companyIds) : Promise.resolve({ data: [] }),
+    reviewerIds.length ? db.from('reviewer_profiles').select('user_id,alias').in('user_id', reviewerIds) : Promise.resolve({ data: [] }),
+    tagIds.length ? db.from('tags').select('id,label').in('id', tagIds) : Promise.resolve({ data: [] }),
+  ]);
+  const companyName = new Map((companies.data ?? []).map((c) => [c.id, c.name]));
+  const alias = new Map((reviewers.data ?? []).map((r) => [r.user_id, r.alias]));
+  const label = new Map((tags.data ?? []).map((t) => [t.id, t.label]));
+  return rows.map((r) => ({
+    id: r.id,
+    status: r.status,
+    mode: r.mode,
+    companyName: r.company_id ? (companyName.get(r.company_id) ?? null) : null,
+    roleWeights: Object.entries((r.role_weights ?? {}) as Record<string, number>).map(([id, weight]) => ({
+      label: label.get(id) ?? 'Unknown',
+      weight: Number(weight),
+    })),
+    reviewerAlias: r.reviewer_id ? (alias.get(r.reviewer_id) ?? null) : null,
+    express: r.express,
+    hardDeadline: r.hard_deadline,
+    expressDeadline: r.express_deadline,
+    priceCents: r.price_cents,
+    refundedCents: r.refunded_cents,
+    createdAt: r.created_at,
+    v2Token: r.v2_token,
+    v2TokenUsed: r.v2_token_used,
+    parentTicketId: r.parent_ticket_id,
+    resumeId: r.resume_id,
+  }));
+}
+
+export async function listApplicantTickets(userId: string): Promise<ApplicantTicket[]> {
+  const { data } = await adminSupabase().from('tickets').select('*').eq('applicant_id', userId).order('created_at', { ascending: false });
+  return toApplicantTickets((data ?? []) as TicketRow[]);
+}
+
+export async function getApplicantTicket(userId: string, ticketId: string): Promise<ApplicantTicket | null> {
+  const { data } = await adminSupabase().from('tickets').select('*').eq('id', ticketId).eq('applicant_id', userId).maybeSingle();
+  if (!data) return null;
+  return (await toApplicantTickets([data as TicketRow]))[0] ?? null;
+}
+
+export async function getUserEmail(userId: string): Promise<string | null> {
+  const { data, error } = await adminSupabase().auth.admin.getUserById(userId);
+  if (error) return null;
+  return data.user?.email ?? null;
+}
