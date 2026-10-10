@@ -1,4 +1,5 @@
 import 'server-only';
+import { randomUUID } from 'node:crypto';
 import Stripe from 'stripe';
 import { env } from '@/lib/env';
 import type { PaymentsProvider } from './types';
@@ -18,7 +19,7 @@ export function createStripePayments(secretKey: string): PaymentsProvider {
         cancel_url: cancelUrl,
         metadata: { ticket_id: ticketId },
         payment_intent_data: { metadata: { ticket_id: ticketId }, transfer_group: ticketId },
-      });
+      }, { idempotencyKey: `checkout:${ticketId}:${randomUUID()}` });
       if (!session.url) throw new Error('Stripe checkout session has no url');
       return { sessionId: session.id, url: session.url };
     },
@@ -33,11 +34,11 @@ export function createStripePayments(secretKey: string): PaymentsProvider {
         transfer_group: ticketId,
         source_transaction: charge,
         metadata: { ticket_id: ticketId },
-      });
+      }, { idempotencyKey: `transfer:${ticketId}` });
       return { transferId: t.id };
     },
-    async refund({ paymentIntentId, amountCents }) {
-      const r = await stripe.refunds.create({ payment_intent: paymentIntentId, amount: amountCents });
+    async refund({ paymentIntentId, amountCents, idempotencyKey }) {
+      const r = await stripe.refunds.create({ payment_intent: paymentIntentId, amount: amountCents }, { idempotencyKey });
       return { refundId: r.id };
     },
     async createConnectAccount({ userId }) {
