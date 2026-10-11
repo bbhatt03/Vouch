@@ -25,7 +25,7 @@ export default async function ConnectionPage({ params }: { params: Promise<{ id:
       <h1 className="text-2xl font-bold">Chat</h1>
       <section data-testid="counterpart-identity" className="mt-4 rounded border p-4">
         <p className="font-semibold">{identity.fullName}</p>
-        <p className="text-sm">{identity.email}</p>
+        {identity.email && <p className="text-sm">{identity.email}</p>}
         <p className="text-sm text-gray-600">
           {identity.role === 'reviewer' ? identity.companyName : `Verified Student · ${identity.studentDomain ?? ''}`.replace(/ · $/, '')}
         </p>

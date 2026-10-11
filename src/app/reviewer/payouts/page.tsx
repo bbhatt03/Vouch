@@ -8,7 +8,14 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
   const { reviewer } = await requireReviewer();
   const sp = await searchParams;
   let enabled = reviewer.payouts_enabled;
-  if (sp.returned === '1') enabled = (await syncAccountStatus(reviewer.user_id)).payoutsEnabled;
+  if (sp.returned === '1') {
+    try {
+      enabled = (await syncAccountStatus(reviewer.user_id)).payoutsEnabled;
+    } catch (e) {
+      // Stripe unreachable: keep showing the stored flag rather than crashing the page.
+      console.error('syncAccountStatus failed', e);
+    }
+  }
 
   const [month, { data: done }] = await Promise.all([
     monthEarningsCents(reviewer.user_id),

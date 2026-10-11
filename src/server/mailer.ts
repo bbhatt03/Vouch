@@ -7,7 +7,7 @@ export async function sendMail(msg: { to: string; subject: string; text: string;
   const transport = nodemailer.createTransport({
     host: smtp.host,
     port: smtp.port,
-    secure: false,
+    secure: smtp.port === 465,
     auth: smtp.user ? { user: smtp.user, pass: smtp.pass ?? '' } : undefined,
   });
   await transport.sendMail({ from: smtp.from, to: msg.to, subject: msg.subject, text: msg.text, html: msg.html });

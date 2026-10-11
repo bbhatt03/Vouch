@@ -90,10 +90,10 @@ export async function respondToConnection(
 export async function getCounterpartIdentity(
   client: SupabaseClient,
   connectionId: string,
-): Promise<{ fullName: string; email: string; companyName: string | null; studentDomain: string | null; role: 'applicant' | 'reviewer' } | null> {
+): Promise<{ fullName: string; email: string | null; companyName: string | null; studentDomain: string | null; role: 'applicant' | 'reviewer' } | null> {
   const { data, error } = await client.rpc('get_counterpart_identity', { p_connection: connectionId });
   if (error || !Array.isArray(data) || data.length === 0) return null;
-  const r = data[0] as { full_name: string; email: string; company_name: string | null; student_domain: string | null; counterpart_role: string };
+  const r = data[0] as { full_name: string; email: string | null; company_name: string | null; student_domain: string | null; counterpart_role: string };
   return {
     fullName: r.full_name,
     email: r.email,

@@ -18,7 +18,9 @@ describe('connections', () => {
     expect(await respondToConnection(r.id, c, true)).toMatchObject({ ok: false, error: { code: 'forbidden' } });
     expect((await respondToConnection(app.id, c, true)).ok).toBe(true);
     expect(await getCounterpartIdentity(r.client, c)).toMatchObject({ fullName: 'Jordan Rivera', email: app.email, role: 'applicant' });
-    expect(await getCounterpartIdentity(app.client, c)).toMatchObject({ fullName: 'Riley Reviewer', companyName: 'Acme Corp', role: 'reviewer' });
+    const seen = await getCounterpartIdentity(app.client, c);
+    expect(seen).toMatchObject({ fullName: 'Riley Reviewer', companyName: 'Acme Corp', role: 'reviewer' });
+    expect(seen?.email).toBeNull(); // spec section 10: the applicant never sees the reviewer's email
     expect((await sendMessage(r.client, r.id, c, 'Happy to refer you')).ok).toBe(true);
     const msgs = await app.client.from('messages').select('body').eq('connection_id', c);
     expect(msgs.data?.map(m => m.body)).toEqual(['Happy to refer you']);
