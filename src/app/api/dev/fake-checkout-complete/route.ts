@@ -18,13 +18,18 @@ export async function POST(req: Request) {
 
   const { data: ticket } = await adminSupabase()
     .from('tickets')
-    .select('id')
+    .select('id,price_cents')
     .eq('stripe_checkout_session_id', sessionId)
     .eq('applicant_id', user.id)
     .maybeSingle();
   if (!ticket) return NextResponse.json({ ok: false, error: { code: 'not_found', message: 'Checkout not found.' } }, { status: 404 });
 
-  const r = await handleCheckoutCompleted({ sessionId, paymentIntentId: `fake_pi_${randomUUID()}` });
+  const r = await handleCheckoutCompleted({
+    sessionId,
+    paymentIntentId: `fake_pi_${randomUUID()}`,
+    ticketId: ticket.id,
+    amountCents: ticket.price_cents,
+  });
   if (!r.ok) return NextResponse.json(r, { status: 400 });
   return NextResponse.json({ ok: true, redirect: `${env.appUrl()}/applicant/reviews/${ticket.id}?paid=1` });
 }

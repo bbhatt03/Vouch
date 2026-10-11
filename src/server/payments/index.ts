@@ -1,5 +1,6 @@
 import 'server-only';
 import { env } from '@/lib/env';
+import { resolvePaymentsMode } from '@/lib/payments-mode';
 import { createFakePayments } from './fake';
 import { createStripePayments } from './stripe';
 import type { PaymentsProvider } from './types';
@@ -7,7 +8,7 @@ import type { PaymentsProvider } from './types';
 export type { PaymentsProvider } from './types';
 
 export function paymentsMode(): 'stripe' | 'fake' {
-  return env.paymentsProviderSetting() ?? (env.stripeSecretKey() ? 'stripe' : 'fake');
+  return resolvePaymentsMode(env.paymentsProviderSetting(), env.stripeSecretKey(), process.env.NODE_ENV);
 }
 
 let override: PaymentsProvider | null = null;

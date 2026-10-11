@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { paymentsMode, getPayments, setPaymentsForTesting } from '@/server/payments';
 import type { PaymentsProvider } from '@/server/payments/types';
 import { fakeCalls } from '@/server/payments/fake';
+afterEach(() => { vi.unstubAllEnvs(); });
 beforeEach(() => { delete process.env.PAYMENTS_PROVIDER; delete process.env.STRIPE_SECRET_KEY; process.env.APP_URL = 'http://localhost:3000'; setPaymentsForTesting(null); fakeCalls.length = 0; });
 describe('payments', () => {
   it('defaults to fake without a stripe key', () => expect(paymentsMode()).toBe('fake'));
@@ -27,5 +28,24 @@ describe('payments', () => {
   it('throws when stripe is forced without a key', () => {
     process.env.PAYMENTS_PROVIDER = 'stripe';
     expect(() => getPayments()).toThrow(/STRIPE_SECRET_KEY/);
+  });
+  it('fails closed in production without a provider or key', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(() => paymentsMode()).toThrow('Payments not configured: set STRIPE_SECRET_KEY or PAYMENTS_PROVIDER=fake');
+    expect(() => getPayments()).toThrow(/Payments not configured/);
+  });
+  it('production works with an explicit fake provider or a stripe key', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    process.env.PAYMENTS_PROVIDER = 'fake';
+    expect(paymentsMode()).toBe('fake');
+    delete process.env.PAYMENTS_PROVIDER;
+    process.env.STRIPE_SECRET_KEY = 'sk_test_x';
+    expect(paymentsMode()).toBe('stripe');
+  });
+  it('rejects invalid PAYMENTS_PROVIDER values', () => {
+    process.env.PAYMENTS_PROVIDER = 'paypal';
+    expect(() => paymentsMode()).toThrow(/Invalid PAYMENTS_PROVIDER/);
+    process.env.PAYMENTS_PROVIDER = 'FAKE';
+    expect(() => paymentsMode()).toThrow(/Invalid PAYMENTS_PROVIDER/);
   });
 });

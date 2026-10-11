@@ -6,7 +6,7 @@ import { err, ok, type Result } from '@/lib/result';
 import { EXPRESS_REFUND_CENTS } from '@/lib/pricing';
 import { canSubmit, isExpressLate, type TicketStatus } from '@/lib/sla';
 import { finalText, MAX_SEGMENT_CHARS, MAX_SEGMENTS, validateTranscript, type Segment } from '@/lib/dictation/transcript';
-import { getPayments } from '@/server/payments';
+import { issueRefund } from '@/server/refunds';
 import { payoutForTicket } from '@/server/payouts';
 import { broadcastQueueChanged } from '@/server/realtime';
 import { sendMail } from '@/server/mailer';
@@ -125,17 +125,13 @@ export async function submitReview(
 
   // Past this point money may move: never roll back.
   if (late) {
-    try {
-      let paymentIntentId = t.stripe_payment_intent_id;
-      if (!paymentIntentId && t.parent_ticket_id) {
-        const { data: parent } = await db.from('tickets').select('stripe_payment_intent_id').eq('id', t.parent_ticket_id).maybeSingle();
-        paymentIntentId = parent?.stripe_payment_intent_id ?? null;
-      }
-      if (!paymentIntentId) throw new Error('no payment intent found');
-      await getPayments().refund({ paymentIntentId, amountCents: EXPRESS_REFUND_CENTS, idempotencyKey: `refund:express:${ticketId}` });
-    } catch (e) {
-      console.error(`MANUAL ACTION: express refund failed for ticket ${ticketId} (DB already records it; retry with key refund:express:${ticketId})`, e);
+    let paymentIntentId = t.stripe_payment_intent_id;
+    if (!paymentIntentId && t.parent_ticket_id) {
+      const { data: parent } = await db.from('tickets').select('stripe_payment_intent_id').eq('id', t.parent_ticket_id).maybeSingle();
+      paymentIntentId = parent?.stripe_payment_intent_id ?? null;
     }
+    // A failure is persisted (refund_pending_cents) and retried by the SLA worker's reconcile stage.
+    await issueRefund(ticketId, { paymentIntentId, amountCents: EXPRESS_REFUND_CENTS, idempotencyKey: `refund:express:${ticketId}` });
   }
 
   // Turnaround stat (best effort).
@@ -150,6 +146,11 @@ export async function submitReview(
   for (let attempt = 0; attempt < 2; attempt++) {
     const c = await db.from('tickets').update({ status: 'completed' }).eq('id', ticketId).eq('status', 'submitted').select('id');
     completedErr = c.error?.message ?? (c.data?.length ? null : 'completed update matched no row');
+    if (completedErr && !c.error) {
+      // The SLA reconcile stage may have finalized it first; that is success.
+      const { data: cur } = await db.from('tickets').select('status').eq('id', ticketId).maybeSingle();
+      if (cur?.status === 'completed') completedErr = null;
+    }
     if (!completedErr) break;
   }
   if (completedErr) {

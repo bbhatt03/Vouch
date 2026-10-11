@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useTransition } from 'react';
 import { fetchReviewerCards, submitNewReview } from '@/app/actions/tickets';
 import { normalizeWeights } from '@/lib/match-score';
 import { quote } from '@/lib/pricing';
+import { maskPiiText } from '@/lib/redaction/text-mask';
 import type { ReviewerCard } from '@/server/matching';
 import { FeedbackModeToggle, type FeedbackMode } from './FeedbackModeToggle';
 import { RoleBalanceSliders, type RoleTag } from './RoleBalanceSliders';
@@ -16,9 +17,10 @@ type Props = {
   industries: { id: string; label: string }[];
   roles: RoleTag[];
   cancelled: boolean;
+  fullName: string;
 };
 
-export function NewReviewWizard({ resumes, companies, industries, roles, cancelled }: Props) {
+export function NewReviewWizard({ resumes, companies, industries, roles, cancelled, fullName }: Props) {
   const [resumeId, setResumeId] = useState(resumes[0]?.id ?? '');
   const [mode, setMode] = useState<FeedbackMode>('general');
   const [companyId, setCompanyId] = useState('');
@@ -30,6 +32,7 @@ export function NewReviewWizard({ resumes, companies, industries, roles, cancell
   const [express, setExpress] = useState(false);
   const [coverLetter, setCoverLetter] = useState(false);
   const [coverText, setCoverText] = useState('');
+  const [coverBlurred, setCoverBlurred] = useState(false);
   const [v2Token, setV2Token] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -49,6 +52,8 @@ export function NewReviewWizard({ resumes, companies, industries, roles, cancell
   }, [direct, companyId]);
 
   const hasCover = coverLetter && coverText.trim().length > 0;
+  // Reviewers never see contact details: the masked text is what gets submitted.
+  const coverMask = useMemo(() => maskPiiText(coverText.trim(), fullName), [coverText, fullName]);
   const q = useMemo(
     () => quote({ direct: direct && reviewerId !== null, express, coverLetter: hasCover, v2Token }),
     [direct, reviewerId, express, hasCover, v2Token],
@@ -69,7 +74,7 @@ export function NewReviewWizard({ resumes, companies, industries, roles, cancell
         roleWeights: mode === 'specialized' ? normalizeWeights(weights) : {},
         directReviewerId: direct ? reviewerId : null,
         express,
-        coverLetterText: hasCover ? coverText.trim() : null,
+        coverLetterText: hasCover ? coverMask.text : null,
         v2Token,
       });
       if (r.ok) window.location.assign(r.data.url);
@@ -171,11 +176,18 @@ export function NewReviewWizard({ resumes, companies, industries, roles, cancell
             <textarea
               value={coverText}
               onChange={(e) => setCoverText(e.target.value)}
+              onBlur={() => setCoverBlurred(true)}
               maxLength={5000}
               rows={6}
               className="rounded border px-2 py-1"
             />
           </label>
+        )}
+        {coverLetter && coverBlurred && coverMask.count > 0 && (
+          <div data-testid="cover-mask-preview" className="rounded border border-amber-400 bg-amber-50 p-3 text-sm">
+            <p className="font-medium">{coverMask.count} personal detail{coverMask.count === 1 ? '' : 's'} will be hidden from your reviewer</p>
+            <p className="mt-1 whitespace-pre-wrap text-gray-700">{coverMask.text}</p>
+          </div>
         )}
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={v2Token} onChange={(e) => setV2Token(e.target.checked)} />

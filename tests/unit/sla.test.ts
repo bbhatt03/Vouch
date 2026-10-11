@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { deadlinesOnPayment, claimExpiry, nextSlaAction, isExpressLate, canSubmit, timeRemaining, HOUR_MS } from '@/lib/sla';
+import { deadlinesOnPayment, claimExpiry, nextSlaAction, isExpressLate, canSubmit, timeRemaining, checkoutExpiresAt, HOUR_MS } from '@/lib/sla';
 const t0 = new Date('2026-01-01T00:00:00Z'); const at = (h: number) => new Date(t0.getTime() + h * HOUR_MS);
 describe('sla', () => {
   it('sets deadlines', () => {
@@ -38,5 +38,14 @@ describe('sla', () => {
     expect(timeRemaining(at(11.7), t0)).toBe('11h 42m');
     expect(timeRemaining(at(0.5), t0)).toBe('30m');
     expect(timeRemaining(t0, at(1))).toBe('Overdue');
+  });
+});
+
+describe('checkoutExpiresAt', () => {
+  it('is now + 23h for a fresh ticket', () => expect(checkoutExpiresAt(at(0), at(0))).toEqual(at(23)));
+  it('is capped at created + 23h so it cannot outlive the 24h cancellation', () => expect(checkoutExpiresAt(at(10), at(0))).toEqual(at(23)));
+  it('is never sooner than now + 31 minutes (Stripe minimum is 30)', () => {
+    expect(checkoutExpiresAt(at(23.9), at(0))).toEqual(new Date(at(23.9).getTime() + 31 * 60_000));
+    expect(checkoutExpiresAt(at(30), at(0))).toEqual(new Date(at(30).getTime() + 31 * 60_000));
   });
 });

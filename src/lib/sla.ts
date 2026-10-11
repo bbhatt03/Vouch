@@ -50,3 +50,15 @@ export function timeRemaining(deadline: Date, now: Date): string {
   const m = totalMin % 60;
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
+
+const MIN = 60_000;
+const HOUR = 3600_000;
+
+/**
+ * Stripe Checkout `expires_at`: the session must not outlive the ticket's 24h unpaid cancellation
+ * (min(now + 23h, created + 23h)), but Stripe requires at least 30 minutes, so never earlier than now + 31 min.
+ */
+export function checkoutExpiresAt(now: Date, ticketCreatedAt: Date): Date {
+  const capped = Math.min(now.getTime() + 23 * HOUR, ticketCreatedAt.getTime() + 23 * HOUR);
+  return new Date(Math.max(capped, now.getTime() + 31 * MIN));
+}

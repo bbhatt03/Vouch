@@ -3,7 +3,7 @@ import type { LineItem } from '@/lib/pricing';
 
 export interface PaymentsProvider {
   name: 'stripe' | 'fake';
-  createCheckout(req: { ticketId: string; lineItems: LineItem[]; successUrl: string; cancelUrl: string }): Promise<{ sessionId: string; url: string }>;
+  createCheckout(req: { ticketId: string; lineItems: LineItem[]; successUrl: string; cancelUrl: string; expiresAt?: Date }): Promise<{ sessionId: string; url: string }>;
   /** Expires an unpaid checkout session. expired:false means it was already paid. */
   expireCheckout(sessionId: string): Promise<{ expired: boolean }>;
   transfer(req: { amountCents: number; destinationAccountId: string; ticketId: string; paymentIntentId: string }): Promise<{ transferId: string }>;

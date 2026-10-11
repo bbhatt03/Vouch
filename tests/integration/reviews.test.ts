@@ -49,8 +49,9 @@ describe('submitReview', () => {
     const res = await submitReview(r.id, t, { pins, segments: goodSegments(), summary: '', highPotential: false });
     expect(res.ok).toBe(true);
     expect((fakeCalls.find(c => c.op === 'refund')!.args as { amountCents: number }).amountCents).toBe(1000);
-    const row = await admin().from('tickets').select('refunded_cents, reviewer_payout_cents').eq('id', t).single();
-    expect(row.data).toEqual({ refunded_cents: 1000, reviewer_payout_cents: 1200 });
+    const row = await admin().from('tickets').select('refunded_cents, reviewer_payout_cents, refund_pending_cents, stripe_refund_ids').eq('id', t).single();
+    expect(row.data).toMatchObject({ refunded_cents: 1000, reviewer_payout_cents: 1200, refund_pending_cents: 0 });
+    expect(row.data?.stripe_refund_ids).toHaveLength(1);
   });
   it('keeps the DB refund record and completes when the Stripe refund throws', async () => {
     const real = createFakePayments();
@@ -59,8 +60,8 @@ describe('submitReview', () => {
     const { r, t } = await claimed({ express: true, paidAt });
     const res = await submitReview(r.id, t, { pins, segments: goodSegments(), summary: '', highPotential: false });
     expect(res.ok).toBe(true);
-    const row = await admin().from('tickets').select('status, refunded_cents, reviewer_payout_cents, payout_status').eq('id', t).single();
-    expect(row.data).toEqual({ status: 'completed', refunded_cents: 1000, reviewer_payout_cents: 1200, payout_status: 'transferred' });
+    const row = await admin().from('tickets').select('status, refunded_cents, reviewer_payout_cents, payout_status, refund_pending_cents, pending_refund_key').eq('id', t).single();
+    expect(row.data).toEqual({ status: 'completed', refunded_cents: 1000, reviewer_payout_cents: 1200, payout_status: 'transferred', refund_pending_cents: 1000, pending_refund_key: `refund:express:${t}` });
     expect((fakeCalls.find(c => c.op === 'transfer')!.args as { amountCents: number }).amountCents).toBe(1200);
   });
   it('rolls back cleanly to claimed when an insert fails', async () => {

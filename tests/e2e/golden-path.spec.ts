@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { signUpAndConfirm } from './helpers/users';
-import { becomeReviewer, orderReview } from './helpers/flows';
+import { becomeReviewer } from './helpers/flows';
 import { extractOtp, waitForEmail } from './helpers/mailbox';
 import { installMockSpeech, dictate } from './helpers/mock-speech';
 

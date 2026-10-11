@@ -194,7 +194,8 @@ export async function handleInbound(
 ): Promise<Result<{ userId: string; purpose: Purpose; domain: string }>> {
   const token = parseToken(payload.To ?? '');
   if (!token) return err('not_found', 'No verification token in recipient address.');
-  if (payload.SpfPass === false || payload.DkimPass === false) {
+  // Fail closed: both checks must be explicitly reported as passing.
+  if (payload.SpfPass !== true || payload.DkimPass !== true) {
     return err('auth_failed', 'Sender authentication (SPF/DKIM) failed.');
   }
   const sender = parseSender(payload.From ?? '');

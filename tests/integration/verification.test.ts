@@ -50,6 +50,10 @@ describe('verification', () => {
     const u = await createUser();
     const s = data(await startInbound(u.id, 'work'));
     expect(await handleInbound({ From: 'x@acme.test', To: s.alias, DkimPass: false })).toMatchObject({ ok: false, error: { code: 'auth_failed' } });
+    // Fail closed: missing SPF/DKIM results are not a pass.
+    expect(await handleInbound({ From: 'x@acme.test', To: s.alias })).toMatchObject({ ok: false, error: { code: 'auth_failed' } });
+    expect(await handleInbound({ From: 'x@acme.test', To: s.alias, SpfPass: true })).toMatchObject({ ok: false, error: { code: 'auth_failed' } });
+    expect(await handleInbound({ From: 'x@acme.test', To: s.alias, DkimPass: true })).toMatchObject({ ok: false, error: { code: 'auth_failed' } });
     const r = await handleInbound({ From: `Jane <jane.${Date.now()}@acme.test>`, To: s.alias, SpfPass: true, DkimPass: true });
     expect(r).toMatchObject({ ok: true, data: { userId: u.id, purpose: 'work', domain: 'acme.test' } });
   });

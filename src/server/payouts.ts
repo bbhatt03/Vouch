@@ -90,7 +90,7 @@ export async function payoutForTicket(ticketId: string): Promise<Result<{ status
   // Claim first: only one caller flips to 'transferred' and goes on to call transfer.
   const { data: claimed } = await db
     .from('tickets')
-    .update({ payout_status: 'transferred' })
+    .update({ payout_status: 'transferred', payout_claimed_at: new Date().toISOString() })
     .eq('id', ticketId)
     .neq('payout_status', 'transferred')
     .select('id');

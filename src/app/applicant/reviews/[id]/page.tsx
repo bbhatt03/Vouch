@@ -4,7 +4,7 @@ import { getApplicantTicket } from '@/server/tickets';
 import Link from 'next/link';
 import { getReviewResult } from '@/server/reviews';
 import { ReviewResultView } from '@/components/ReviewResultView';
-import { EXPRESS_REFUND_CENTS } from '@/lib/pricing';
+import { EXPRESS_REFUND_CENTS, V2_TOKEN_REFUND_CENTS } from '@/lib/pricing';
 import { getResumeSignedUrl } from '@/server/resumes';
 import { now } from '@/lib/clock';
 import { timeRemaining, type TicketStatus } from '@/lib/sla';
@@ -38,7 +38,7 @@ export default async function ReviewDetailsPage({
   const weights = t.roleWeights.map((r) => `${r.weight}% ${r.label}`).join(' / ');
   const result = t.status === 'completed' || t.status === 'submitted' ? await getReviewResult(user.id, id) : null;
   const eligibleV2 = t.status === 'completed' && t.v2Token && !t.v2TokenUsed;
-  const expressRefunded = t.status === 'completed' && t.express && t.refundedCents === EXPRESS_REFUND_CENTS;
+  const expressRefunded = t.status === 'completed' && t.express && t.refundedCents >= EXPRESS_REFUND_CENTS;
   const terminal = ['refunded', 'cancelled'].includes(t.status);
 
   return (
@@ -74,10 +74,14 @@ export default async function ReviewDetailsPage({
         </ol>
       )}
       {terminal && (
-        <p className="mb-4 text-sm">
-          {t.status === 'refunded'
-            ? `Refunded ${formatCents(t.refundedCents)} — no reviewer completed this in time.`
-            : 'This order was cancelled.'}
+        <p data-testid="terminal-note" className="mb-4 text-sm">
+          {t.status === 'cancelled'
+            ? 'This order was cancelled.'
+            : t.refundPendingCents > 0
+              ? `Refund of ${formatCents(t.refundPendingCents)} is processing.`
+              : t.parentTicketId
+                ? `V2 token refunded (${formatCents(V2_TOKEN_REFUND_CENTS)}) — your reviewer couldn't complete the revision in time.`
+                : `Refunded ${formatCents(t.refundedCents)} — no reviewer completed this in time.`}
         </p>
       )}
 
@@ -90,7 +94,9 @@ export default async function ReviewDetailsPage({
 
       {expressRefunded && (
         <p data-testid="express-refund" className="mb-4 text-sm">
-          Express fee refunded ({formatCents(EXPRESS_REFUND_CENTS)}) — review arrived after 24h.
+          {t.refundPendingCents > 0
+            ? `Refund of ${formatCents(t.refundPendingCents)} is processing — your review arrived after the 24h express deadline.`
+            : `Express fee refunded (${formatCents(EXPRESS_REFUND_CENTS)}) — review arrived after 24h.`}
         </p>
       )}
 

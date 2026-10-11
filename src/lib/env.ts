@@ -35,8 +35,6 @@ export const env = {
   inboundSecret: () => req('INBOUND_SECRET'),
   stripeSecretKey: (): string | undefined => opt('STRIPE_SECRET_KEY'),
   stripeWebhookSecret: () => req('STRIPE_WEBHOOK_SECRET'),
-  paymentsProviderSetting: (): 'stripe' | 'fake' | undefined => {
-    const v = opt('PAYMENTS_PROVIDER');
-    return v === 'stripe' || v === 'fake' ? v : undefined;
-  },
+  /** Raw PAYMENTS_PROVIDER value; validated by resolvePaymentsMode. */
+  paymentsProviderSetting: (): string | undefined => opt('PAYMENTS_PROVIDER'),
 };

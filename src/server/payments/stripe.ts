@@ -8,7 +8,7 @@ export function createStripePayments(secretKey: string): PaymentsProvider {
   const stripe = new Stripe(secretKey);
   return {
     name: 'stripe',
-    async createCheckout({ ticketId, lineItems, successUrl, cancelUrl }) {
+    async createCheckout({ ticketId, lineItems, successUrl, cancelUrl, expiresAt }) {
       const session = await stripe.checkout.sessions.create({
         mode: 'payment',
         line_items: lineItems.map((li) => ({
@@ -17,6 +17,7 @@ export function createStripePayments(secretKey: string): PaymentsProvider {
         })),
         success_url: successUrl,
         cancel_url: cancelUrl,
+        ...(expiresAt ? { expires_at: Math.floor(expiresAt.getTime() / 1000) } : {}),
         metadata: { ticket_id: ticketId },
         payment_intent_data: { metadata: { ticket_id: ticketId }, transfer_group: ticketId },
       }, { idempotencyKey: `checkout:${ticketId}:${randomUUID()}` });

@@ -39,9 +39,10 @@ With no Stripe keys the app uses a built-in fake payments provider (a "Test chec
    - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (`pk_test_...`)
    - `STRIPE_WEBHOOK_SECRET`: the `whsec_...` value printed by `stripe listen` (run `stripe login` once first).
 2. Enable **Connect** in the Stripe dashboard (test mode), required for reviewer payouts.
-3. Run `npm run dev:all:stripe` (web + SLA worker + `stripe listen` forwarding to `/api/stripe/webhook`).
+3. Run `npm run db:reset && npm run seed:demo`. Demo reviewers created in fake mode carry fake Connect account ids (`fake_acct_...`) that Stripe rejects; the reset removes them and the seed (which skips fake ids when Stripe is active) recreates the demo accounts so reviewers onboard through real Stripe Connect. Skipping this step makes payouts fail.
+4. Run `npm run dev:all:stripe` (web + SLA worker + `stripe listen` forwarding to `/api/stripe/webhook`).
 
-If `PAYMENTS_PROVIDER` is unset, the app uses Stripe when `STRIPE_SECRET_KEY` is set and the fake provider otherwise. Set `PAYMENTS_PROVIDER=fake` to force the fake one.
+If `PAYMENTS_PROVIDER` is unset, the app uses Stripe when `STRIPE_SECRET_KEY` is set and the fake provider otherwise (outside production only: in production it refuses to start payments unless `STRIPE_SECRET_KEY` or `PAYMENTS_PROVIDER=fake` is set). Set `PAYMENTS_PROVIDER=fake` to force the fake one; any other value is an error.
 
 ### Production (later)
 

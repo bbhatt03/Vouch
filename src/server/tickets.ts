@@ -5,7 +5,8 @@ import { env } from '@/lib/env';
 import { now as clockNow } from '@/lib/clock';
 import { err, ok, type Result } from '@/lib/result';
 import { quote, V2_CHILD_PAYOUT_CENTS, type Quote, type QuoteOptions } from '@/lib/pricing';
-import { deadlinesOnPayment, type TicketStatus } from '@/lib/sla';
+import { checkoutExpiresAt, deadlinesOnPayment, type TicketStatus } from '@/lib/sla';
+import { maskPiiText } from '@/lib/redaction/text-mask';
 import { normalizeWeights } from '@/lib/match-score';
 import { getPayments } from '@/server/payments';
 import { autoAssign } from '@/server/matching';
@@ -59,7 +60,13 @@ export async function createDraftTicket(userId: string, input: NewTicketInput): 
     }
   }
 
-  const coverLetterText = v.coverLetterText && v.coverLetterText.length > 0 ? v.coverLetterText : null;
+  // Reviewers must never see the applicant's contact details: mask again server-side, whatever the client sent.
+  let coverLetterText: string | null = null;
+  if (v.coverLetterText && v.coverLetterText.length > 0) {
+    const { data: profile } = await db.from('profiles').select('full_name').eq('id', userId).maybeSingle();
+    const masked = maskPiiText(v.coverLetterText, profile?.full_name ?? '').text.trim();
+    coverLetterText = masked.length > 0 ? masked : null;
+  }
   const q = quote({ direct: v.directReviewerId !== null, express: v.express, coverLetter: coverLetterText !== null, v2Token: v.v2Token });
   const { data, error } = await db
     .from('tickets')
@@ -95,7 +102,7 @@ export async function startCheckout(userId: string, ticketId: string): Promise<R
   const db = adminSupabase();
   const { data: t } = await db
     .from('tickets')
-    .select('id,status,direct_reviewer_id,express,cover_letter_text,v2_token')
+    .select('id,status,direct_reviewer_id,express,cover_letter_text,v2_token,created_at')
     .eq('id', ticketId)
     .eq('applicant_id', userId)
     .maybeSingle();
@@ -109,6 +116,7 @@ export async function startCheckout(userId: string, ticketId: string): Promise<R
     lineItems: q.lineItems,
     successUrl: `${base}/applicant/reviews/${ticketId}?paid=1`,
     cancelUrl: `${base}/applicant/reviews/new?cancelled=1`,
+    expiresAt: checkoutExpiresAt(clockNow(), new Date(t.created_at)),
   });
   const { data: updated } = await db
     .from('tickets')
@@ -148,25 +156,42 @@ export async function retryCheckout(userId: string, ticketId: string): Promise<R
   return startCheckout(userId, ticketId);
 }
 
+const CHECKOUT_COLUMNS = 'id,applicant_id,express,status,stripe_payment_intent_id';
+
+/**
+ * A paid session that cannot be applied to its ticket (superseded session, cancelled/refunded ticket,
+ * unknown ticket) is refunded in full so the applicant is never charged for nothing.
+ */
+async function refundOrphanPayment(
+  args: { sessionId: string; paymentIntentId: string; amountCents?: number },
+  why: string,
+): Promise<Result<{ ticketId: string; alreadyProcessed: boolean; orphanRefunded?: boolean }>> {
+  if (!args.amountCents || args.amountCents <= 0) return err('orphan_amount_unknown', 'Orphan payment amount is unknown.');
+  console.error(`orphan payment ${args.paymentIntentId} (session ${args.sessionId}): ${why}; refunding ${args.amountCents} cents`);
+  try {
+    await getPayments().refund({
+      paymentIntentId: args.paymentIntentId,
+      amountCents: args.amountCents,
+      idempotencyKey: `refund:orphan:${args.paymentIntentId}`,
+    });
+  } catch (e) {
+    console.error(`MANUAL ACTION: orphan refund failed for ${args.paymentIntentId}`, e);
+    return err('orphan_refund_failed', 'Could not refund the orphan payment.');
+  }
+  return ok({ ticketId: '', alreadyProcessed: true, orphanRefunded: true });
+}
+
 export async function handleCheckoutCompleted(
-  args: { sessionId: string; paymentIntentId: string; ticketId?: string },
+  args: { sessionId: string; paymentIntentId: string; ticketId?: string; amountCents?: number },
   now: Date = clockNow(),
-): Promise<Result<{ ticketId: string; alreadyProcessed: boolean }>> {
+): Promise<Result<{ ticketId: string; alreadyProcessed: boolean; orphanRefunded?: boolean }>> {
   const db = adminSupabase();
-  let { data: t } = await db
-    .from('tickets')
-    .select('id,applicant_id,express')
-    .eq('stripe_checkout_session_id', args.sessionId)
-    .maybeSingle();
+  let { data: t } = await db.from('tickets').select(CHECKOUT_COLUMNS).eq('stripe_checkout_session_id', args.sessionId).maybeSingle();
   if (!t && args.ticketId) {
-    // Defense in depth: a session that was superseded by a retry still maps to its ticket via metadata.
-    const { data: byId } = await db
-      .from('tickets')
-      .select('id,applicant_id,express')
-      .eq('id', args.ticketId)
-      .in('status', ['draft', 'pending_payment'])
-      .maybeSingle();
-    if (byId) {
+    // A session that was superseded by a retry still maps to its ticket via metadata.
+    const { data: byId } = await db.from('tickets').select(CHECKOUT_COLUMNS).eq('id', args.ticketId).maybeSingle();
+    if (!byId) return refundOrphanPayment(args, `ticket ${args.ticketId} does not exist`);
+    if (byId.status === 'draft' || byId.status === 'pending_payment') {
       const { data: adopted } = await db
         .from('tickets')
         .update({ stripe_checkout_session_id: args.sessionId, status: 'pending_payment' })
@@ -174,9 +199,23 @@ export async function handleCheckoutCompleted(
         .in('status', ['draft', 'pending_payment'])
         .select('id');
       if (adopted && adopted.length > 0) t = byId;
+      else {
+        // Lost a race: the ticket moved on while we were adopting. Re-read and fall through.
+        const { data: again } = await db.from('tickets').select(CHECKOUT_COLUMNS).eq('id', byId.id).maybeSingle();
+        t = again;
+      }
+    } else {
+      t = byId;
     }
   }
   if (!t) return err('not_found', 'No ticket for that checkout session.');
+
+  if (t.status !== 'draft' && t.status !== 'pending_payment') {
+    // Same payment already applied (webhook replay) is a true duplicate; anything else is an orphan payment.
+    if (t.stripe_payment_intent_id === args.paymentIntentId) return ok({ ticketId: t.id, alreadyProcessed: true });
+    const r = await refundOrphanPayment(args, `ticket ${t.id} is ${t.status} with a different payment`);
+    return r.ok ? ok({ ticketId: t.id, alreadyProcessed: true, orphanRefunded: true }) : r;
+  }
 
   const dl = deadlinesOnPayment(now, t.express);
   const { data: updated, error } = await db
@@ -192,7 +231,15 @@ export async function handleCheckoutCompleted(
     .eq('status', 'pending_payment')
     .select('id');
   if (error) return err('db_error', 'Could not record the payment.');
-  if (!updated || updated.length === 0) return ok({ ticketId: t.id, alreadyProcessed: true });
+  if (!updated || updated.length === 0) {
+    // Lost a race (replay or cancellation). Decide again from the committed state.
+    const { data: now2 } = await db.from('tickets').select(CHECKOUT_COLUMNS).eq('id', t.id).maybeSingle();
+    if (now2 && now2.stripe_payment_intent_id !== args.paymentIntentId && now2.status !== 'draft' && now2.status !== 'pending_payment') {
+      const r = await refundOrphanPayment(args, `ticket ${t.id} became ${now2.status} before payment was applied`);
+      return r.ok ? ok({ ticketId: t.id, alreadyProcessed: true, orphanRefunded: true }) : r;
+    }
+    return ok({ ticketId: t.id, alreadyProcessed: true });
+  }
 
   // The ticket is already queued; a matching/realtime hiccup must not fail payment recording.
   try {
@@ -230,6 +277,7 @@ export type ApplicantTicket = {
   expressDeadline: string | null;
   priceCents: number;
   refundedCents: number;
+  refundPendingCents: number;
   createdAt: string;
   v2Token: boolean;
   v2TokenUsed: boolean;
@@ -249,6 +297,7 @@ type TicketRow = {
   express_deadline: string | null;
   price_cents: number;
   refunded_cents: number;
+  refund_pending_cents: number;
   created_at: string;
   v2_token: boolean;
   v2_token_used: boolean;
@@ -285,6 +334,7 @@ async function toApplicantTickets(rows: TicketRow[]): Promise<ApplicantTicket[]>
     expressDeadline: r.express_deadline,
     priceCents: r.price_cents,
     refundedCents: r.refunded_cents,
+    refundPendingCents: r.refund_pending_cents,
     createdAt: r.created_at,
     v2Token: r.v2_token,
     v2TokenUsed: r.v2_token_used,

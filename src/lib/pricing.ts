@@ -11,6 +11,8 @@ export type Quote = {
 
 export const V2_CHILD_PAYOUT_CENTS = 400;
 export const EXPRESS_REFUND_CENTS = 1000;
+/** Refunded to the applicant when a V2 revision is not completed in time (the token's price). */
+export const V2_TOKEN_REFUND_CENTS = 500;
 
 const ITEMS: Record<LineItemKey, LineItem> = {
   standard: { key: 'standard', label: 'Standard Review', priceCents: 1500, platformCents: 300, reviewerCents: 1200 },

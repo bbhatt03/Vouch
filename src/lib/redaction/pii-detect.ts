@@ -2,9 +2,10 @@ import type { PageInfo, RedactionBox, RedactionReason, TextItem } from './types'
 
 export const PAD = 2;
 
-type Rule = { reason: RedactionReason; re: RegExp; headerOnly?: boolean };
+export type Rule = { reason: RedactionReason; re: RegExp; headerOnly?: boolean };
 
-const RULES: Rule[] = [
+/** Shared by the PDF detector and the cover-letter text masker, so both hide exactly the same things. */
+export const RULES: Rule[] = [
   { reason: 'email', re: /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi },
   { reason: 'phone', re: /(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}\b/g },
   { reason: 'linkedin', re: /(?:https?:\/\/)?(?:www\.)?linkedin\.com\/[^\s|,;]*/gi },
@@ -23,7 +24,7 @@ const RULES: Rule[] = [
 
 type Line = { page: number; y: number; items: TextItem[] };
 
-function escapeRegex(s: string): string {
+export function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 

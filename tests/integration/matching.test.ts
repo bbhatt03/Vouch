@@ -54,6 +54,21 @@ describe('matching', () => {
     await admin().from('reviewer_profiles').update({ status: 'vacation' }).eq('user_id', r.id);
     expect(await getReviewerQueue(r.id)).toEqual([]);
   });
+  it('refuses to claim at or after the hard deadline', async () => {
+    const app = await createUser(); const r = await makeReviewer({});
+    const paidAt = new Date(Date.now() - 10 * 3600_000);
+    const t = await makeQueuedTicket(app.id, { companyDomain: 'acme.test', paidAt });
+    const deadline = new Date(paidAt.getTime() + 48 * 3600_000);
+    expect(await claimTicket(r.id, t, deadline)).toMatchObject({ ok: false });
+    expect(await claimTicket(r.id, t, new Date(deadline.getTime() + 1000))).toMatchObject({ ok: false });
+    expect((await claimTicket(r.id, t, new Date(deadline.getTime() - 1000))).ok).toBe(true);
+  });
+  it('keeps a direct ticket visible to its reviewer even if that reviewer was the released one', async () => {
+    const app = await createUser(); const chosen = await makeReviewer({});
+    const t = await makeQueuedTicket(app.id, { companyDomain: null, directReviewerId: chosen.id });
+    await admin().from('tickets').update({ released_reviewer_id: chosen.id }).eq('id', t);
+    expect((await getReviewerQueue(chosen.id)).map(q => q.ticketId)).toContain(t);
+  });
   it('direct tickets only reach the chosen reviewer', async () => {
     const app = await createUser();
     const chosen = await makeReviewer({}); const other = await makeReviewer({});

@@ -101,3 +101,27 @@ describe('tickets', () => {
     expect(await retryCheckout(other.id, ticketId)).toMatchObject({ ok: false, error: { code: 'bad_state' } });
   });
 });
+
+describe('checkout expiry and cover letter masking', () => {
+  it('creates the checkout session with an expiry that cannot outlive the ticket cancellation', async () => {
+    const u = await createUser(); const resumeId = await makeResume(u.id);
+    const id = await draft(u.id, { ...base, resumeId, mode: 'general' });
+    const before = Date.now();
+    await checkout(u.id, id);
+    const call = fakeCalls.find((c) => c.op === 'createCheckout')!;
+    const exp = (call.args as { expiresAt: Date }).expiresAt;
+    expect(exp.getTime()).toBeGreaterThanOrEqual(before + 30 * 60_000);
+    expect(exp.getTime()).toBeLessThanOrEqual(before + 23 * 3600_000 + 5000);
+  });
+  it('stores the cover letter with email, phone, links and the applicant name masked', async () => {
+    const u = await createUser({ fullName: 'Jordan Rivera' }); const resumeId = await makeResume(u.id);
+    const id = await draft(u.id, {
+      ...base, resumeId, mode: 'general',
+      coverLetterText: 'Hi, Jordan Rivera here. Email jordan.r@gmail.com, call (415) 555-0134, see linkedin.com/in/jordanr. I love data.',
+    });
+    const t = (await admin().from('tickets').select('cover_letter_text, price_cents').eq('id', id).single()).data!;
+    expect(t.cover_letter_text).not.toMatch(/@|555|linkedin|jordan|rivera/i);
+    expect(t.cover_letter_text).toContain('I love data.');
+    expect(t.price_cents).toBe(2500);
+  });
+});

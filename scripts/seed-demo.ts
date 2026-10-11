@@ -4,6 +4,7 @@ config({ path: '.env.local' });
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '../src/lib/database.types';
 import { hashEmail } from '../src/server/hashing';
+import { resolvePaymentsMode } from '../src/lib/payments-mode';
 
 // Local demo credential only (never used outside the local Supabase stack).
 const DEMO_PASSWORD = 'demo-password-123';
@@ -56,6 +57,12 @@ function must<T>(v: T | null | undefined, what: string): T {
 async function main(): Promise<void> {
   const url = must(process.env.NEXT_PUBLIC_SUPABASE_URL, 'NEXT_PUBLIC_SUPABASE_URL missing (.env.local)');
   const key = must(process.env.SUPABASE_SERVICE_ROLE_KEY, 'SUPABASE_SERVICE_ROLE_KEY missing (.env.local)');
+  const host = new URL(url).hostname;
+  if (host !== '127.0.0.1' && host !== 'localhost') {
+    throw new Error(`Seed refused: NEXT_PUBLIC_SUPABASE_URL host is "${host}". The demo seed only runs against local Supabase (127.0.0.1 or localhost).`);
+  }
+  // Fake Connect account ids only make sense with the fake provider; with Stripe the reviewer must onboard for real.
+  const fakePayments = resolvePaymentsMode(process.env.PAYMENTS_PROVIDER || undefined, process.env.STRIPE_SECRET_KEY || undefined, process.env.NODE_ENV) === 'fake';
   const db = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
   const { data: list, error: listErr } = await db.auth.admin.listUsers({ perPage: 1000 });
@@ -101,8 +108,8 @@ async function main(): Promise<void> {
           work_email_hash: hashEmail(d.workEmail),
           alias: d.alias,
           auto_accept: false,
-          payouts_enabled: d.payoutsEnabled,
-          stripe_account_id: d.stripeAccountId,
+          payouts_enabled: fakePayments ? d.payoutsEnabled : false,
+          stripe_account_id: fakePayments ? d.stripeAccountId : null,
         },
         { onConflict: 'user_id' },
       )
@@ -113,7 +120,7 @@ async function main(): Promise<void> {
       .from('reviewer_tags')
       .insert(must(tags, 'tags').map((t) => ({ reviewer_id: id, tag_id: t.id })))
       .throwOnError();
-    rows.push({ email: d.email, role: 'reviewer', detail: `${co.name} · ${d.tagSlugs.join(', ')}${d.payoutsEnabled ? ' · payouts on' : ''}` });
+    rows.push({ email: d.email, role: 'reviewer', detail: `${co.name} · ${d.tagSlugs.join(', ')}${fakePayments && d.payoutsEnabled ? ' · payouts on' : ''}` });
   }
 
   console.log('\nCampusCue demo accounts (local development only)\n');

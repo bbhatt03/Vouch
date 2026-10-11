@@ -4,6 +4,7 @@ import { handleAccountUpdated } from '@/server/payouts';
 import { handleCheckoutCompleted } from '@/server/tickets';
 
 export type StripeEventLike = { id: string; type: string; data: { object: unknown } };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Out = { status: number; body: unknown };
 
 /**
@@ -18,10 +19,19 @@ export async function processStripeEvent(event: StripeEventLike): Promise<Out> {
   try {
     switch (event.type) {
       case 'checkout.session.completed': {
-        const s = event.data.object as { id: string; payment_status?: string; payment_intent?: string | { id: string } | null; metadata?: Record<string, string> | null };
+        const s = event.data.object as {
+          id: string;
+          payment_status?: string;
+          payment_intent?: string | { id: string } | null;
+          amount_total?: number | null;
+          metadata?: Record<string, string> | null;
+        };
+        // `stripe listen` forwards every event on the account; only sessions we created carry a ticket id.
+        const ticketId = s.metadata?.ticket_id;
+        if (!ticketId || !UUID.test(ticketId)) return { status: 200, body: { ok: true, ignored: 'foreign' } };
         const pi = typeof s.payment_intent === 'string' ? s.payment_intent : (s.payment_intent?.id ?? null);
         if (s.payment_status !== 'paid' || !pi) return { status: 200, body: { ok: true, ignored: 'unpaid' } };
-        const r = await handleCheckoutCompleted({ sessionId: s.id, paymentIntentId: pi, ticketId: s.metadata?.ticket_id });
+        const r = await handleCheckoutCompleted({ sessionId: s.id, paymentIntentId: pi, ticketId, amountCents: s.amount_total ?? undefined });
         if (!r.ok) {
           console.error('checkout.session.completed failed', r.error);
           return { status: 500, body: { ok: false, error: r.error.code } };
