@@ -1,57 +1,36 @@
-import Link from 'next/link';
 import { requireUser } from '@/server/auth';
 import { countPendingForApplicant } from '@/server/connections';
 import { ModeToggle } from './ModeToggle';
-
-const NAV = {
-  applicant: [
-    ['/applicant/resumes', 'My Resumes'],
-    ['/applicant/reviews/new', 'New Review'],
-    ['/applicant', 'Active Reviews'],
-  ],
-  reviewer: [
-    ['/reviewer', 'Queue'],
-    ['/reviewer/tags', 'Tags'],
-    ['/reviewer/payouts', 'Payouts'],
-  ],
-} as const;
+import { HeaderNav, HomeLink } from './HeaderNav';
+import { Icon } from './ui/Icon';
 
 export async function AppHeader() {
   const { id, profile } = await requireUser();
   const mode = profile.active_mode;
   const pendingConnections = await countPendingForApplicant(id);
   return (
-    <header className="flex flex-wrap items-center gap-4 border-b px-6 py-3">
-      <Link href={mode === 'reviewer' ? '/reviewer' : '/applicant'} className="text-lg font-bold">
-        Vouch
-      </Link>
-      <ModeToggle mode={mode} />
-      <nav className="flex gap-4 text-sm">
-        {NAV[mode].map(([href, label]) => (
-          <Link key={label} href={href}>
-            {label}
-          </Link>
-        ))}
-        <Link href="/connections">
-          Connections
-          {pendingConnections > 0 && (
-            <span data-testid="connections-badge" className="ml-1 rounded-full bg-foreground px-1.5 text-xs text-background">
-              {pendingConnections}
+    <header className="material scroll-edge sticky top-0 z-40">
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6 lg:flex-nowrap lg:gap-x-5">
+        <HomeLink mode={mode} />
+        <ModeToggle mode={mode} />
+        <div className="order-last w-full min-w-0 lg:order-none lg:w-auto">
+          <HeaderNav mode={mode} pendingConnections={pendingConnections} />
+        </div>
+        <div className="ml-auto flex flex-none items-center gap-2">
+          {profile.student_verified_at && (
+            <span data-testid="student-badge" className="pill pill-success max-md:hidden">
+              <Icon name="checkCircle" size={14} />
+              <span className="max-2xl:sr-only">Verified Student · </span>
+              {profile.student_domain}
             </span>
           )}
-        </Link>
-      </nav>
-      <div className="ml-auto flex items-center gap-3">
-        {profile.student_verified_at && (
-          <span data-testid="student-badge" className="rounded-full border px-2 py-0.5 text-xs">
-            Verified Student · {profile.student_domain}
-          </span>
-        )}
-        <form action="/auth/logout" method="post">
-          <button type="submit" className="text-sm underline">
-            Log out
-          </button>
-        </form>
+          <form action="/auth/logout" method="post">
+            <button type="submit" className="btn btn-plain btn-sm px-2.5 text-label-2 hover:text-label">
+              <Icon name="logout" size={17} />
+              <span className="max-sm:sr-only">Log out</span>
+            </button>
+          </form>
+        </div>
       </div>
     </header>
   );
