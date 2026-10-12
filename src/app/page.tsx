@@ -3,34 +3,54 @@ import { VouchMark } from '@/components/HeaderNav';
 import { btn } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
 
-const VALUES: { icon: IconName; title: string; body: string }[] = [
+const OLD_WAY: string[] = [
+  'Cold DMs to strangers that sit on "Seen" for weeks',
+  'Premium subscriptions that still don\'t make anyone reply',
+  'Vague "looks good!" instead of feedback you can act on',
+  'No idea if anyone even opened your resume',
+];
+
+const VOUCH_WAY: string[] = [
+  'A guaranteed review in 48 hours — or your money back',
+  'Line-by-line pins plus a spoken walkthrough from a real person',
+  'Live status from queued to in review to done',
+  'If your resume stands out, they can ask to connect — a real conversation, and a real shot at a referral',
+];
+
+const TRUST: { icon: IconName; title: string; body: string }[] = [
+  {
+    icon: 'building',
+    title: 'Verified at the company',
+    body: 'Every reviewer proves where they work with a company email. Students interning there and alumni working there — people who actually got in.',
+  },
+  {
+    icon: 'shield',
+    title: 'Verified students, too',
+    body: 'Confirm your .edu email for a Verified Student badge, so reviewers know they are helping a real student.',
+  },
   {
     icon: 'lock',
-    title: 'Redacted',
-    body: 'Your resume is redacted in your browser, so the original never leaves your device. Name, contact details and links are blacked out before upload.',
+    title: 'Redacted before upload',
+    body: 'Your name, email, phone and links are blacked out in your browser. The original never leaves your device — reviewers judge the work, not the name.',
   },
   {
     icon: 'mic',
-    title: 'Dictated',
-    body: 'Reviewers speak their feedback, so every review is genuine and personal — not pasted, not generated.',
+    title: 'Real voice, real feedback',
+    body: 'Reviewers dictate their feedback out loud and pin comments to your resume. No copy-pasted templates, no AI filler.',
   },
-  {
-    icon: 'clock',
-    title: 'Delivered in 48h',
-    body: 'Guaranteed turnaround, or you get refunded. Need it sooner? Priority Express gets it to you in 24 hours.',
-  },
-  {
-    icon: 'tag',
-    title: '$15 flat',
-    body: 'One honest price for a review from a verified employee. No subscription, no upsell to unlock the good part.',
-  },
+];
+
+const EARN: { value: string; label: string }[] = [
+  { value: '15 min', label: 'per review' },
+  { value: '$12–$20', label: 'per review, paid to you' },
+  { value: '$48–$80', label: 'per hour at four reviews' },
 ];
 
 const STEPS: { title: string; body: string }[] = [
   { title: 'Redact', body: 'Drop in your PDF. We find your personal details and black them out right in the browser.' },
   { title: 'Target', body: 'Pick a company and industry, or weight the roles you want a specialist to focus on.' },
   { title: 'Get reviewed', body: 'A verified employee pins comments to your resume and dictates their feedback.' },
-  { title: 'Improve', body: 'Read every pin and the transcript. Send a revised draft back to the same reviewer.' },
+  { title: 'Connect', body: 'Read every pin and the transcript. If they flagged you as high-potential, accept to start a conversation.' },
 ];
 
 const ADDONS: [string, string, string][] = [
@@ -140,16 +160,16 @@ export default function Home() {
           <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-24 lg:pb-28">
             <div className="flex animate-enter flex-col items-start gap-6">
               <span className="pill pill-accent">
-                <Icon name="shield" size={14} />
-                Reviewers verified by work email
+                <Icon name="sparkles" size={14} />
+                For students done with cold DMs
               </span>
               <h1 className="text-display text-label">
                 <span className="mb-3 block text-title-3 font-semibold tracking-[-0.016em] text-accent">Vouch</span>
-                Verified peer resume reviews. <span className="text-label-2">$15 flat.</span>
+                Skip the cold DMs. <span className="text-label-2">Hear it from inside.</span>
               </h1>
               <p className="max-w-[34rem] text-[1.1875rem] leading-[1.5] tracking-[-0.012em] text-label-2">
-                Honest, specific feedback from people who already work where you want to — redacted before it leaves your
-                browser, dictated by a real person, and back within 48 hours.
+                Stop paying for Premium to send DMs nobody answers. Vouch puts your resume in front of verified students
+                and alumni at the companies you want — and gets you real, spoken feedback in 48 hours for $15.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link href="/auth/signup" data-testid="cta-signup" className={btn('primary', 'lg')}>
@@ -162,11 +182,11 @@ export default function Home() {
               <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-footnote text-label-2">
                 <span className="inline-flex items-center gap-1.5">
                   <Icon name="check" size={15} className="text-success" />
-                  One-time payment
+                  $15 flat
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Icon name="check" size={15} className="text-success" />
-                  Refunded if late
+                  Back in 48h or refunded
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Icon name="check" size={15} className="text-success" />
@@ -180,21 +200,94 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Value props */}
+        {/* The problem vs. Vouch */}
         <section aria-labelledby="why-h" className="bg-surface py-20 sm:py-28">
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
             <p className="eyebrow">Why Vouch</p>
-            <h2 id="why-h" className="mt-2 max-w-2xl text-title-1 text-label">
-              Feedback you can trust, from people who&apos;ve been there.
+            <h2 id="why-h" className="mt-2 max-w-3xl text-title-1 text-label">
+              Networking for feedback is broken. Vouch goes straight to it.
+            </h2>
+            <p className="mt-4 max-w-2xl text-callout text-label-2">
+              You shouldn&apos;t have to fake a coffee chat to find out what&apos;s wrong with your resume.
+            </p>
+            <div className="mt-12 grid gap-4 lg:grid-cols-2">
+              <div className="flex flex-col gap-4 rounded-[1.375rem] bg-canvas p-7">
+                <h3 className="text-title-3 text-label-2">The LinkedIn way</h3>
+                <ul className="flex flex-col gap-3">
+                  {OLD_WAY.map((t) => (
+                    <li key={t} className="flex items-start gap-3 text-callout text-label-2">
+                      <Icon name="x" size={18} className="mt-0.5 shrink-0 text-error" />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="card flex flex-col gap-4 p-7 ring-1 ring-accent/30">
+                <h3 className="flex items-center gap-2 text-title-3 text-label">
+                  <VouchMark size={22} />
+                  The Vouch way
+                </h3>
+                <ul className="flex flex-col gap-3">
+                  {VOUCH_WAY.map((t) => (
+                    <li key={t} className="flex items-start gap-3 text-callout text-label">
+                      <Icon name="checkCircle" size={18} className="mt-0.5 shrink-0 text-success" />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Trust */}
+        <section aria-labelledby="trust-h" className="py-20 sm:py-28">
+          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+            <p className="eyebrow">People you can trust</p>
+            <h2 id="trust-h" className="mt-2 max-w-3xl text-title-1 text-label">
+              Reviewed by students and alumni who already got in.
             </h2>
             <ul data-testid="value-bullets" className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {VALUES.map((v) => (
-                <li key={v.title} className="flex flex-col gap-3 rounded-[1.375rem] bg-canvas p-6">
+              {TRUST.map((v) => (
+                <li key={v.title} className="card flex flex-col gap-3 p-6">
                   <span className="flex h-11 w-11 items-center justify-center rounded-[0.8rem] bg-accent-tint text-accent">
                     <Icon name={v.icon} size={22} />
                   </span>
-                  <h3 className="mt-2 text-title-3 text-label">{v.title}</h3>
+                  <h3 className="mt-2 text-headline text-label">{v.title}</h3>
                   <p className="text-subhead text-label-2">{v.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Earn */}
+        <section aria-labelledby="earn-h" className="bg-surface py-20 sm:py-28">
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
+            <div>
+              <p className="eyebrow">Landed the internship?</p>
+              <h2 id="earn-h" className="mt-2 text-title-1 text-label">
+                Get paid like an intern, on your own schedule.
+              </h2>
+              <p className="mt-4 max-w-xl text-callout text-label-2">
+                Verify your work email, switch to Reviewer Mode, and review resumes in 15-minute blocks between classes.
+                At four reviews an hour that&apos;s $48–$80 an hour — the kind of hourly pay you&apos;d expect from a top
+                internship. Your name stays private behind an alias, and you can pause anytime with Vacation Mode.
+              </p>
+              <p className="mt-3 max-w-xl text-footnote text-label-2">
+                $12 per standard review, $20 when an applicant picks you directly, plus $10 more for Express reviews.
+                Paid out through Stripe.
+              </p>
+              <Link href="/auth/signup" className={btn('primary', 'lg', 'mt-8')}>
+                Start reviewing
+                <Icon name="arrowRight" size={18} />
+              </Link>
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-3">
+              {EARN.map((e) => (
+                <li key={e.label} className="card flex flex-col gap-1 p-5">
+                  <span className="tabular whitespace-nowrap text-title-2 font-bold tracking-[-0.02em] text-label">{e.value}</span>
+                  <span className="text-footnote text-label-2">{e.label}</span>
                 </li>
               ))}
             </ul>
@@ -206,7 +299,7 @@ export default function Home() {
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
             <p className="eyebrow">How it works</p>
             <h2 id="how-h" className="mt-2 max-w-2xl text-title-1 text-label">
-              From upload to useful in four steps.
+              From upload to a real conversation in four steps.
             </h2>
             <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {STEPS.map((s, i) => (
@@ -223,7 +316,7 @@ export default function Home() {
         </section>
 
         {/* Pricing */}
-        <section aria-labelledby="price-h" className="bg-surface py-20 sm:py-28">
+        <section aria-labelledby="price-h" className="py-20 sm:py-28">
           <div className="mx-auto grid w-full max-w-6xl items-start gap-10 px-4 sm:px-6 lg:grid-cols-2">
             <div>
               <p className="eyebrow">Pricing</p>
@@ -260,10 +353,9 @@ export default function Home() {
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 sm:px-6">
             <div className="card grid items-center gap-6 p-8 sm:p-12 lg:grid-cols-[1fr_auto]">
               <div>
-                <h2 className="text-title-1 text-label">Your next draft deserves a second opinion.</h2>
+                <h2 className="text-title-1 text-label">Stop waiting on DMs. Get a real answer this week.</h2>
                 <p className="mt-3 max-w-xl text-callout text-label-2">
-                  Work somewhere great? Switch to Reviewer Mode, verify your work email, and earn $12 per review — your
-                  name stays private behind an alias.
+                  $15, redacted, reviewed by someone who&apos;s already inside — back in 48 hours or your money back.
                 </p>
               </div>
               <Link href="/auth/signup" className={btn('primary', 'lg')}>
@@ -281,7 +373,7 @@ export default function Home() {
             <VouchMark size={18} />
             Vouch
           </span>
-          <span>Verified peer resume reviews, $15 flat.</span>
+          <span>Honest resume feedback from people already inside. $15 flat.</span>
         </div>
       </footer>
     </div>
