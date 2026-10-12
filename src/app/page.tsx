@@ -4,7 +4,7 @@ import { btn } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
 
 const OLD_WAY: string[] = [
-  'Cold DMs to strangers that sit on "Seen" for weeks',
+  'Cold DMs to strangers that sit on "Seen" for weeks — referrals almost never follow',
   'Premium subscriptions that still don\'t make anyone reply',
   'Vague "looks good!" instead of feedback you can act on',
   'No idea if anyone even opened your resume',
@@ -14,7 +14,7 @@ const VOUCH_WAY: string[] = [
   'A guaranteed review in 48 hours — or your money back',
   'Line-by-line pins plus a spoken walkthrough from a real person',
   'Live status from queued to in review to done',
-  'If your resume stands out, they can ask to connect — a real conversation, and a real shot at a referral',
+  'Impress them and they can ask to connect — a real conversation with someone inside, and a far better shot at a referral than a cold DM',
 ];
 
 const TRUST: { icon: IconName; title: string; body: string }[] = [
@@ -46,6 +46,24 @@ const EARN: { value: string; label: string }[] = [
   { value: '$48–$80', label: 'per hour at four reviews' },
 ];
 
+const REFERRAL_PATH: { icon: IconName; title: string; body: string }[] = [
+  {
+    icon: 'person',
+    title: 'Pick the alum you want',
+    body: 'With Direct Alum Selection, choose a specific verified reviewer at your target company — your resume goes straight to them, not into a pile.',
+  },
+  {
+    icon: 'sparkles',
+    title: 'Stand out on the merits',
+    body: 'Reviewers see your work, not your name. When it is strong, they flag you as a high-potential candidate.',
+  },
+  {
+    icon: 'bubble',
+    title: 'Connect and get referred',
+    body: 'Accept their request and both names unlock with a direct chat — a warm conversation with someone inside who already rates your work.',
+  },
+];
+
 const STEPS: { title: string; body: string }[] = [
   { title: 'Redact', body: 'Drop in your PDF. We find your personal details and black them out right in the browser.' },
   { title: 'Target', body: 'Pick a company and industry, or weight the roles you want a specialist to focus on.' },
@@ -54,7 +72,7 @@ const STEPS: { title: string; body: string }[] = [
 ];
 
 const ADDONS: [string, string, string][] = [
-  ['Direct Alum Selection', 'Choose a specific reviewer', '$25'],
+  ['Direct Alum Selection', 'Send it straight to the alum you choose', '$25'],
   ['Priority Express', 'Delivered within 24 hours', '+$10'],
   ['Cover Letter / Cold DM Audit', 'Same reviewer, same transcript', '+$10'],
   ['V2 Re-Review Token', 'A second pass on your revision', '+$5'],
@@ -168,8 +186,9 @@ export default function Home() {
                 Skip the cold DMs. <span className="text-label-2">Hear it from inside.</span>
               </h1>
               <p className="max-w-[34rem] text-[1.1875rem] leading-[1.5] tracking-[-0.012em] text-label-2">
-                Stop paying for Premium to send DMs nobody answers. Vouch puts your resume in front of verified students
-                and alumni at the companies you want — and gets you real, spoken feedback in 48 hours for $15.
+                Stop paying for Premium to send DMs nobody answers. Vouch puts your resume directly in front of verified
+                students and alumni at the companies you want — real, spoken feedback in 48 hours for $15, and a real shot
+                at a referral when they like what they see.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link href="/auth/signup" data-testid="cta-signup" className={btn('primary', 'lg')}>
@@ -190,7 +209,7 @@ export default function Home() {
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Icon name="check" size={15} className="text-success" />
-                  No subscription
+                  Direct line to alumni
                 </span>
               </p>
             </div>
@@ -240,8 +259,40 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Referral path */}
+        <section aria-labelledby="ref-h" className="py-20 sm:py-28">
+          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+            <p className="eyebrow">From resume to referral</p>
+            <h2 id="ref-h" className="mt-2 max-w-3xl text-title-1 text-label">
+              Connect directly with alumni who can actually refer you.
+            </h2>
+            <p className="mt-4 max-w-2xl text-callout text-label-2">
+              A cold DM asks a stranger for a favor. On Vouch, an alum has already read your resume line by line — so when
+              they reach out, the conversation starts with them impressed.
+            </p>
+            <ol className="mt-12 grid gap-4 lg:grid-cols-3">
+              {REFERRAL_PATH.map((r, i) => (
+                <li key={r.title} className="card flex flex-col gap-3 p-6">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-[0.8rem] bg-accent-tint text-accent">
+                      <Icon name={r.icon} size={22} />
+                    </span>
+                    <span className="tabular text-footnote font-semibold text-label-2">Step {i + 1}</span>
+                  </div>
+                  <h3 className="mt-1 text-headline text-label">{r.title}</h3>
+                  <p className="text-subhead text-label-2">{r.body}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-6 max-w-2xl text-footnote text-label-2">
+              Referrals are never bought or sold — you pay for feedback, and reviewers refer only when they genuinely want to.
+              That is what makes a Vouch referral worth something.
+            </p>
+          </div>
+        </section>
+
         {/* Trust */}
-        <section aria-labelledby="trust-h" className="py-20 sm:py-28">
+        <section aria-labelledby="trust-h" className="bg-surface py-20 sm:py-28">
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
             <p className="eyebrow">People you can trust</p>
             <h2 id="trust-h" className="mt-2 max-w-3xl text-title-1 text-label">
@@ -249,7 +300,7 @@ export default function Home() {
             </h2>
             <ul data-testid="value-bullets" className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {TRUST.map((v) => (
-                <li key={v.title} className="card flex flex-col gap-3 p-6">
+                <li key={v.title} className="flex flex-col gap-3 rounded-[1.375rem] bg-canvas p-6">
                   <span className="flex h-11 w-11 items-center justify-center rounded-[0.8rem] bg-accent-tint text-accent">
                     <Icon name={v.icon} size={22} />
                   </span>
@@ -262,7 +313,7 @@ export default function Home() {
         </section>
 
         {/* Earn */}
-        <section aria-labelledby="earn-h" className="bg-surface py-20 sm:py-28">
+        <section aria-labelledby="earn-h" className="py-20 sm:py-28">
           <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <p className="eyebrow">Landed the internship?</p>
@@ -295,7 +346,7 @@ export default function Home() {
         </section>
 
         {/* How it works */}
-        <section aria-labelledby="how-h" className="py-20 sm:py-28">
+        <section aria-labelledby="how-h" className="bg-surface py-20 sm:py-28">
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
             <p className="eyebrow">How it works</p>
             <h2 id="how-h" className="mt-2 max-w-2xl text-title-1 text-label">
@@ -355,7 +406,8 @@ export default function Home() {
               <div>
                 <h2 className="text-title-1 text-label">Stop waiting on DMs. Get a real answer this week.</h2>
                 <p className="mt-3 max-w-xl text-callout text-label-2">
-                  $15, redacted, reviewed by someone who&apos;s already inside — back in 48 hours or your money back.
+                  $15, redacted, reviewed by someone who&apos;s already inside — back in 48 hours or your money back, and
+                  your best path to a referral from an alum who has seen your work.
                 </p>
               </div>
               <Link href="/auth/signup" className={btn('primary', 'lg')}>
