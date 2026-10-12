@@ -87,7 +87,7 @@ test('golden path: order, review, payout, connection, chat, V2', async ({ browse
   await dictate(rp);
   await rp.getByRole('button', { name: 'Stop dictation' }).click();
   await expect(rp.getByTestId('transcript-stats')).toContainText('Spoken words: 90/75');
-  await rp.getByLabel('High Potential Candidate — Request Connection').check();
+  await rp.getByLabel('High Potential Candidate: Request Connection').check();
   await rp.getByRole('button', { name: 'Submit review' }).click();
   await expect(rp).toHaveURL(/\/reviewer\?submitted=1/);
 

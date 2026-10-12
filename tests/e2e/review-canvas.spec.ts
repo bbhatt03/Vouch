@@ -32,7 +32,7 @@ test('reviewer pins, dictates, cannot paste, and submits', async ({ browser }) =
   await rp.evaluate(() => { const dt = new DataTransfer(); dt.setData('text/plain', 'AI slop'); document.activeElement!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); });
   await expect(rp.getByTestId('paste-notice')).toContainText('Pasting is disabled');
   await expect(rp.getByLabel('Segment 1')).not.toHaveValue(/AI slop/);
-  await rp.getByLabel('High Potential Candidate — Request Connection').check();
+  await rp.getByLabel('High Potential Candidate: Request Connection').check();
   await rp.getByRole('button', { name: 'Submit review' }).click();
   await expect(rp).toHaveURL(/\/reviewer\?submitted=1/);
   await expect(rp.getByTestId('toast')).toContainText('Review submitted');

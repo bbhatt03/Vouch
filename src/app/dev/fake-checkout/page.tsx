@@ -31,7 +31,7 @@ export default async function FakeCheckoutPage({ searchParams }: { searchParams:
         <h1 className="text-title-2 text-label">Test checkout</h1>
       </div>
       <Notice tone="warning" data-testid="fake-checkout-banner">
-        Fake payments mode — no real charge. Add Stripe keys to use Stripe Checkout.
+        Fake payments mode. No real charge. Add Stripe keys to use Stripe Checkout.
       </Notice>
       <div className="card p-5 sm:p-6">
         <ul className="flex flex-col gap-2.5">

@@ -20,7 +20,7 @@ export default async function FakeOnboardingPage({ searchParams }: { searchParam
         <IconTile name="wallet" size="lg" />
         <h1 className="text-title-2 text-label">Test payout onboarding</h1>
       </div>
-      <Notice tone="warning">Fake payments mode — no real bank details. Add Stripe keys to use Stripe Connect onboarding.</Notice>
+      <Notice tone="warning">Fake payments mode. No real bank details. Add Stripe keys to use Stripe Connect onboarding.</Notice>
       <FakeOnboardingButton account={account} returnUrl={returnUrl} />
     </Page>
   );

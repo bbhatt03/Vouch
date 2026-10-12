@@ -79,7 +79,7 @@ export function DictationStudio({ segments, onChange }: { segments: Segment[]; o
         <h2 id="dictation-h" className="text-title-3 text-label">
           Dictate your feedback
         </h2>
-        <p className="text-footnote text-label-2">Speak naturally — each pause becomes an editable segment.</p>
+        <p className="text-footnote text-label-2">Speak naturally. Each pause becomes an editable segment.</p>
       </div>
 
       <div
@@ -175,7 +175,7 @@ export function DictationStudio({ segments, onChange }: { segments: Segment[]; o
       {pasteNotice && (
         <p role="status" data-testid="paste-notice" className="flex items-center gap-1.5 text-footnote font-medium text-warning">
           <Icon name="exclamation" size={15} />
-          Pasting is disabled — dictate your feedback.
+          Pasting is disabled. Dictate your feedback.
         </p>
       )}
       <div className="flex flex-col gap-2">
@@ -201,7 +201,7 @@ export function DictationStudio({ segments, onChange }: { segments: Segment[]; o
       )}
       <p className="flex items-start gap-1.5 text-caption text-label-2">
         <Icon name="lock" size={13} className="mt-px flex-none" />
-        Audio is handled by your browser&apos;s speech service. Vouch never records or stores audio — only the text transcript.
+        Audio is handled by your browser&apos;s speech service. Vouch never records or stores audio, only the text transcript.
       </p>
     </section>
   );

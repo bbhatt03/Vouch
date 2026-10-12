@@ -141,7 +141,7 @@ export async function retryCheckout(userId: string, ticketId: string): Promise<R
   const oldSession = t.stripe_checkout_session_id;
   if (oldSession) {
     const exp = await getPayments().expireCheckout(oldSession);
-    if (!exp.expired) return err('already_paid', 'This checkout was already paid — your review will appear shortly.');
+    if (!exp.expired) return err('already_paid', 'This checkout was already paid. Your review will appear shortly.');
   }
   let reset = db
     .from('tickets')

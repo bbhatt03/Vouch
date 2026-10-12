@@ -66,7 +66,7 @@ export default async function ReviewDetailsPage({
       />
       {paid === '1' && (
         <Notice tone="success" data-testid="paid-banner">
-          Payment received — your review is in the queue.
+          Payment received. Your review is in the queue.
         </Notice>
       )}
 
@@ -167,16 +167,16 @@ export default async function ReviewDetailsPage({
             : t.refundPendingCents > 0
               ? `Refund of ${formatCents(t.refundPendingCents)} is processing.`
               : t.parentTicketId
-                ? `V2 token refunded (${formatCents(V2_TOKEN_REFUND_CENTS)}) — your reviewer couldn't complete the revision in time.`
-                : `Refunded ${formatCents(t.refundedCents)} — no reviewer completed this in time.`}
+                ? `V2 token refunded (${formatCents(V2_TOKEN_REFUND_CENTS)}). Your reviewer couldn't complete the revision in time.`
+                : `Refunded ${formatCents(t.refundedCents)}. No reviewer completed this in time.`}
         </Notice>
       )}
 
       {expressRefunded && (
         <Notice tone="info" data-testid="express-refund">
           {t.refundPendingCents > 0
-            ? `Refund of ${formatCents(t.refundPendingCents)} is processing — your review arrived after the 24h express deadline.`
-            : `Express fee refunded (${formatCents(EXPRESS_REFUND_CENTS)}) — review arrived after 24h.`}
+            ? `Refund of ${formatCents(t.refundPendingCents)} is processing. Your review arrived after the 24h express deadline.`
+            : `Express fee refunded (${formatCents(EXPRESS_REFUND_CENTS)}). Review arrived after 24h.`}
         </Notice>
       )}
 

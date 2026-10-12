@@ -129,7 +129,7 @@ export function ReviewCanvas({ ticket, resumeUrl }: { ticket: ReviewerTicketView
         <div className="flex items-center justify-between gap-4 rounded-[1rem] bg-fill-2 p-4">
           <div className="flex min-w-0 flex-col gap-0.5">
             <label htmlFor="high-potential" className="cursor-pointer text-callout font-medium text-label">
-              High Potential Candidate — Request Connection
+              High Potential Candidate: Request Connection
             </label>
             <p id="high-potential-hint" className="text-footnote text-label-2">
               The applicant can choose to connect. Referrals are optional and never paid.

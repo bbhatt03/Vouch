@@ -10,7 +10,7 @@ export default function SignUpPage() {
   return (
     <AuthShell
       title="Create your Vouch account"
-      subtitle="Get reviewed, or review for others — one account does both."
+      subtitle="Get reviewed, or review for others. One account does both."
       footer={
         <>
           Already have an account?{' '}

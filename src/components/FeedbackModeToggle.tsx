@@ -3,8 +3,8 @@
 export type FeedbackMode = 'general' | 'specialized';
 
 const OPTIONS: { value: FeedbackMode; label: string; description: string }[] = [
-  { value: 'general', label: 'General Feedback', description: 'Any verified employee at the company — framing, formatting, narrative, culture fit. Fastest.' },
-  { value: 'specialized', label: 'Specialized Feedback', description: 'Routed to verified role experts — hard skills and domain depth.' },
+  { value: 'general', label: 'General Feedback', description: 'Any verified employee at the company: framing, formatting, narrative, culture fit. Fastest.' },
+  { value: 'specialized', label: 'Specialized Feedback', description: 'Routed to verified role experts: hard skills and domain depth.' },
 ];
 
 export function FeedbackModeToggle({ value, onChange }: { value: FeedbackMode; onChange: (m: FeedbackMode) => void }) {

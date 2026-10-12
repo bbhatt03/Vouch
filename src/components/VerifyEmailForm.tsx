@@ -150,7 +150,7 @@ export function VerifyEmailForm({ purpose }: { purpose: Purpose }) {
       )}
       <p className="flex items-start gap-2 text-footnote text-label-2">
         <Icon name="lock" size={14} className="mt-0.5 flex-none" />
-        We never store your email address — only a one-way hash and the domain.
+        We never store your email address, only a one-way hash and the domain.
       </p>
     </div>
   );

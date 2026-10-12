@@ -121,7 +121,7 @@ export function validateTranscript(segments: Segment[], rules: TranscriptRules =
   }
   if (originalSpeechWords > 0) {
     const aggregateBad = stats.speechDurationMs <= 0 || originalSpeechWords / (stats.speechDurationMs / 1000) > rules.maxWordsPerSecond;
-    if (aggregateBad || fastSegment) errors.push('Dictation pace looks implausible — speak your feedback naturally.');
+    if (aggregateBad || fastSegment) errors.push('Dictation pace looks implausible. Speak your feedback naturally.');
   }
   if (stats.speechSpanMs < rules.minSpeechSpanMs) {
     errors.push(`Dictation must span at least ${Math.round(rules.minSpeechSpanMs / 1000)} seconds.`);

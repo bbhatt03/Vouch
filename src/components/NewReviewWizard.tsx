@@ -90,7 +90,7 @@ export function NewReviewWizard({ resumes, companies, industries, roles, cancell
       <div className="flex min-w-0 flex-col gap-5">
         {cancelled && (
           <Notice tone="warning" data-testid="checkout-cancelled">
-            Checkout cancelled — your draft was saved.
+            Checkout cancelled. Your draft was saved.
           </Notice>
         )}
 

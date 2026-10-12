@@ -90,7 +90,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
                 <span
                   className={`pill ${r.payout_status === 'transferred' ? 'pill-success' : r.payout_status === 'pending_payout' ? 'pill-warning' : ''}`}
                 >
-                  {r.payout_status === 'transferred' ? 'Paid out' : r.payout_status === 'pending_payout' ? 'Pending — finish payout setup' : '—'}
+                  {r.payout_status === 'transferred' ? 'Paid out' : r.payout_status === 'pending_payout' ? 'Pending: finish payout setup' : 'Not paid out'}
                 </span>
               </li>
             ))}

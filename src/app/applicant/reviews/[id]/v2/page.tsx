@@ -20,7 +20,7 @@ export default async function V2Page({ params }: { params: Promise<{ id: string 
       <PageHeader
         eyebrow="V2 Re-Review"
         title="Submit your revised draft"
-        subtitle="Your original reviewer takes a second pass on the new version. It's covered by your V2 token — no extra charge."
+        subtitle="Your original reviewer takes a second pass on the new version. It's covered by your V2 token, so there is no extra charge."
       />
       <div className="card p-5 sm:p-6">
         <V2Form parentId={id} resumes={resumes.map((r) => ({ id: r.id, label: r.label }))} />

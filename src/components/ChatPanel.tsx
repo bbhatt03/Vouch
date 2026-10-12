@@ -69,7 +69,7 @@ export function ChatPanel({ connectionId, userId, initial }: { connectionId: str
         {messages.length === 0 && (
           <li className="m-auto flex flex-col items-center gap-2 py-8 text-center text-subhead text-label-2">
             <Icon name="bubble" size={28} className="text-label-3" />
-            Say hello — this chat is just between the two of you.
+            Say hello. This chat is just between the two of you.
           </li>
         )}
         <AnimatePresence initial={false}>

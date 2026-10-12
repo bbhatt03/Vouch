@@ -19,7 +19,7 @@ export function QuoteSummary({ quote }: { quote: Quote }) {
         </span>
       </p>
       <p className="mt-4 text-footnote text-label-2">One-time payment. No subscription.</p>
-      <p className="mt-1 text-footnote text-label-2">Referrals are never for sale — payment covers document feedback only.</p>
+      <p className="mt-1 text-footnote text-label-2">Referrals are never for sale. Payment covers document feedback only.</p>
     </div>
   );
 }

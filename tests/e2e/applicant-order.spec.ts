@@ -21,7 +21,7 @@ test('applicant orders a specialized express review through fake checkout', asyn
   await page.getByRole('button', { name: 'Continue to payment' }).click();
   await expect(page.getByRole('heading', { name: 'Test checkout' })).toBeVisible();
   await page.getByRole('button', { name: /Pay \$25\.00 \(test\)/ }).click();
-  await expect(page.getByText('Payment received — your review is in the queue.')).toBeVisible();
+  await expect(page.getByText('Payment received. Your review is in the queue.')).toBeVisible();
   await expect(page.getByTestId('scope-badge')).toHaveText('SPECIALIZED');
   await expect(page.getByTestId('status-badge')).toHaveText('In queue');
   await page.goto('/applicant');
