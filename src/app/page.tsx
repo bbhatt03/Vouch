@@ -1,154 +1,137 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { VouchMark } from '@/components/HeaderNav';
+import { TwoSidedStory } from '@/components/landing/TwoSidedStory';
 import { btn } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
 
-const OLD_WAY: string[] = [
-  'Cold DMs to strangers that sit on "Seen" for weeks — referrals almost never follow',
-  'Premium subscriptions that still don\'t make anyone reply',
-  'Vague "looks good!" instead of feedback you can act on',
-  'No idea if anyone even opened your resume',
+const APPLICANT_POINTS: { icon: IconName; text: string }[] = [
+  { icon: 'eyeSlash', text: 'Auto-redacted in your browser' },
+  { icon: 'building', text: 'Pick a company: General or Specialized' },
+  { icon: 'pin', text: 'Pins on your resume, plus spoken feedback' },
+  { icon: 'clock', text: 'Live status from queued to done' },
 ];
 
-const VOUCH_WAY: string[] = [
-  'A guaranteed review in 48 hours — or your money back',
-  'Line-by-line pins plus a spoken walkthrough from a real person',
-  'Live status from queued to in review to done',
-  'Impress them and they can ask to connect — a real conversation with someone inside, and a far better shot at a referral than a cold DM',
+const REVIEWER_POINTS: { icon: IconName; text: string }[] = [
+  { icon: 'mail', text: 'Verify your work email, switch to Reviewer Mode' },
+  { icon: 'tag', text: 'Pick role tags, claim the tickets you want' },
+  { icon: 'eyeSlash', text: 'Hidden behind an alias. Vacation Mode anytime.' },
+  { icon: 'wallet', text: '+$10 for Express. Paid via Stripe.' },
 ];
 
-const TRUST: { icon: IconName; title: string; body: string }[] = [
-  {
-    icon: 'building',
-    title: 'Verified at the company',
-    body: 'Every reviewer proves where they work with a company email. Students interning there and alumni working there — people who actually got in.',
-  },
-  {
-    icon: 'shield',
-    title: 'Verified students, too',
-    body: 'Confirm your .edu email for a Verified Student badge, so reviewers know they are helping a real student.',
-  },
-  {
-    icon: 'lock',
-    title: 'Redacted before upload',
-    body: 'Your name, email, phone and links are blacked out in your browser. The original never leaves your device — reviewers judge the work, not the name.',
-  },
-  {
-    icon: 'mic',
-    title: 'Real voice, real feedback',
-    body: 'Reviewers dictate their feedback out loud and pin comments to your resume. No copy-pasted templates, no AI filler.',
-  },
+const OLD_WAY = ['Cold DMs left on "Seen"', 'Premium, still no replies', 'A vague "looks good!"', 'No idea if anyone read it'];
+const VOUCH_WAY = ['A review in 48h or a refund', 'Line-by-line pins plus spoken feedback', 'Live status, start to finish', 'A better shot at a referral'];
+
+const TRUST: { icon: IconName; title: string; line: string }[] = [
+  { icon: 'building', title: 'Verified work email', line: 'Every reviewer proves where they work.' },
+  { icon: 'shield', title: 'Verified students', line: 'A badge so reviewers know you are real.' },
+  { icon: 'lock', title: 'Redacted on your device', line: 'The original never gets uploaded.' },
+  { icon: 'mic', title: 'Real voice', line: 'Dictated feedback. No templates.' },
 ];
 
-const EARN: { value: string; label: string }[] = [
-  { value: '15 min', label: 'per review' },
-  { value: '$12–$20', label: 'per review, paid to you' },
-  { value: '$48–$80', label: 'per hour at four reviews' },
+const APPLICANT_STEPS = [
+  ['Upload', 'Redacted in your browser'],
+  ['Target', 'Pick a company or industry'],
+  ['Pay $15', 'No subscription'],
+  ['Read', 'Pins plus a transcript'],
+] as const;
+
+const REVIEWER_STEPS = [
+  ['Verify', 'Use your work email'],
+  ['Tag', 'Pick the roles you know'],
+  ['Claim', 'Review in about 15 min'],
+  ['Earn', '$12 per review, via Stripe'],
+] as const;
+
+const ADDONS: [string, string][] = [
+  ['Direct Alum Selection', '$25 instead of $15'],
+  ['Express, back in 24h', '+$10'],
+  ['Cover letter or cold DM audit', '+$10'],
+  ['V2 re-review', '+$5'],
 ];
 
-const REFERRAL_PATH: { icon: IconName; title: string; body: string }[] = [
-  {
-    icon: 'person',
-    title: 'Pick the alum you want',
-    body: 'With Direct Alum Selection, choose a specific verified reviewer at your target company — your resume goes straight to them, not into a pile.',
-  },
-  {
-    icon: 'sparkles',
-    title: 'Stand out on the merits',
-    body: 'Reviewers see your work, not your name. When it is strong, they flag you as a high-potential candidate.',
-  },
-  {
-    icon: 'bubble',
-    title: 'Connect and get referred',
-    body: 'Accept their request and both names unlock with a direct chat — a warm conversation with someone inside who already rates your work.',
-  },
+const EARNINGS: [string, string][] = [
+  ['Standard review', '$12'],
+  ['Picked directly', '$20'],
+  ['Express review', '+$10'],
+  ['At four reviews an hour', '$48 to $80'],
 ];
 
-const STEPS: { title: string; body: string }[] = [
-  { title: 'Redact', body: 'Drop in your PDF. We find your personal details and black them out right in the browser.' },
-  { title: 'Target', body: 'Pick a company and industry, or weight the roles you want a specialist to focus on.' },
-  { title: 'Get reviewed', body: 'A verified employee pins comments to your resume and dictates their feedback.' },
-  { title: 'Connect', body: 'Read every pin and the transcript. If they flagged you as high-potential, accept to start a conversation.' },
-];
+function Section({
+  id,
+  eyebrow,
+  title,
+  tone = 'canvas',
+  children,
+}: {
+  id: string;
+  eyebrow: string;
+  title: ReactNode;
+  tone?: 'canvas' | 'surface';
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className={`py-16 sm:py-24 ${tone === 'surface' ? 'bg-surface' : ''}`}>
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <p className="eyebrow">{eyebrow}</p>
+        <h2 id={id} className="mt-2 max-w-3xl text-title-1 text-label">
+          {title}
+        </h2>
+        <div className="mt-10 sm:mt-12">{children}</div>
+      </div>
+    </section>
+  );
+}
 
-const ADDONS: [string, string, string][] = [
-  ['Direct Alum Selection', 'Send it straight to the alum you choose', '$25'],
-  ['Priority Express', 'Delivered within 24 hours', '+$10'],
-  ['Cover Letter / Cold DM Audit', 'Same reviewer, same transcript', '+$10'],
-  ['V2 Re-Review Token', 'A second pass on your revision', '+$5'],
-];
-
-function HeroVisual() {
-  const line = (w: string) => <span className="block h-[5px] rounded-full bg-neutral-200" style={{ width: w }} />;
-  const bar = (w: string) => <span className="block h-2.5 rounded-[3px] bg-neutral-900" style={{ width: w }} />;
-  const pin = (n: number, x: string, y: string) => (
-    <span
-      className="absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#0071e3] text-[11px] font-bold text-white shadow-[0_0_0_3px_rgb(255_255_255),0_4px_10px_rgb(0_0_0/0.25)]"
-      style={{ left: x, top: y }}
-    >
-      {n}
+function SideTag({ icon, children }: { icon: IconName; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-2 text-headline text-label">
+      <span className="flex h-9 w-9 items-center justify-center rounded-[0.7rem] bg-accent-tint text-accent">
+        <Icon name={icon} size={19} />
+      </span>
+      {children}
     </span>
   );
+}
+
+function Tile({ value, label }: { value: string; label: string }) {
   return (
-    <div aria-hidden="true" className="relative mx-auto w-full max-w-[34rem] select-none">
-      <div className="absolute -inset-10 -z-10 rounded-full bg-[radial-gradient(closest-side,var(--accent-tint),transparent)] blur-2xl" />
-      {/* The resume sheet stays paper-white in both themes: it is a document. */}
-      <div className="relative ml-auto aspect-[8.5/10] w-[82%] rotate-[1.5deg] rounded-[1.1rem] bg-white p-[7%] shadow-[0_2px_6px_rgb(0_0_0/0.08),0_30px_70px_rgb(0_0_0/0.18)]">
-        <div className="flex flex-col gap-2">
-          {bar('46%')}
-          <div className="flex gap-2">
-            {bar('28%')}
-            {bar('22%')}
-          </div>
-        </div>
-        <div className="mt-[9%] flex flex-col gap-2.5">
-          <span className="block h-[7px] w-[30%] rounded-full bg-neutral-400" />
-          {line('92%')}
-          {line('84%')}
-          {line('88%')}
-          {line('62%')}
-        </div>
-        <div className="mt-[8%] flex flex-col gap-2.5">
-          <span className="block h-[7px] w-[26%] rounded-full bg-neutral-400" />
-          {line('90%')}
-          {line('76%')}
-          {line('86%')}
-          {line('58%')}
-        </div>
-        <div className="mt-[8%] flex flex-col gap-2.5">
-          <span className="block h-[7px] w-[22%] rounded-full bg-neutral-400" />
-          {line('80%')}
-          {line('68%')}
-        </div>
-        {pin(1, '62%', '33%')}
-        {pin(2, '30%', '55%')}
-        {pin(3, '72%', '78%')}
-      </div>
-      <div className="material-thick absolute bottom-[6%] left-0 w-[64%] -rotate-[1.5deg] rounded-[1.1rem] p-4">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-tint text-accent">
-            <Icon name="mic" size={17} />
-          </span>
-          <div className="min-w-0">
-            <p className="text-footnote font-semibold text-label">Dictated feedback</p>
-            <p className="text-caption text-label-2">Reviewer at Acme Corp</p>
-          </div>
-          <span className="wave ml-auto flex h-5 items-center gap-[3px] text-accent">
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-          </span>
-        </div>
-        <p className="mt-3 text-footnote leading-relaxed text-label">
-          “Lead with the impact. Your second bullet is the strongest thing on the page — quantify it and move it up.”
-        </p>
-      </div>
-      <span className="material-thick absolute top-[4%] left-[6%] inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-caption font-semibold text-label">
-        <Icon name="eyeSlash" size={14} className="text-success" />7 details redacted
-      </span>
+    <li className="flex items-baseline justify-between gap-3 rounded-[1rem] bg-surface px-4 py-3 sm:flex-col sm:justify-start sm:gap-0.5">
+      <span className="tabular text-title-3 font-bold whitespace-nowrap text-label">{value}</span>
+      <span className="text-right text-footnote text-label-2 sm:text-left">{label}</span>
+    </li>
+  );
+}
+
+function Steps({ label, icon, steps }: { label: string; icon: IconName; steps: readonly (readonly [string, string])[] }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <SideTag icon={icon}>{label}</SideTag>
+      <ol className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {steps.map(([t, d], i) => (
+          <li key={t} className="card flex flex-col gap-2 p-4">
+            <span className="tabular flex h-7 w-7 items-center justify-center rounded-full bg-label text-caption font-semibold text-canvas">
+              {i + 1}
+            </span>
+            <span className="text-headline text-label">{t}</span>
+            <span className="text-footnote text-label-2">{d}</span>
+          </li>
+        ))}
+      </ol>
     </div>
+  );
+}
+
+function PriceRows({ rows }: { rows: [string, string][] }) {
+  return (
+    <ul className="list-group">
+      {rows.map(([name, price]) => (
+        <li key={name} className="flex items-center justify-between gap-4 px-5 py-3.5">
+          <span className="text-callout text-label">{name}</span>
+          <span className="tabular text-callout font-semibold whitespace-nowrap text-label">{price}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -162,258 +145,264 @@ export default function Home() {
             Vouch
           </Link>
           <nav aria-label="Account" className="ml-auto flex items-center gap-1">
-            <Link href="/auth/login" className={btn('plain', 'sm', 'text-label')}>
+            <Link href="/auth/login" data-testid="cta-login" className={btn('plain', 'sm', 'text-label')}>
               Log in
             </Link>
             <Link href="/auth/signup" className={btn('primary', 'sm')}>
-              Get started
+              Sign up
             </Link>
           </nav>
         </div>
       </header>
 
       <main className="flex flex-1 flex-col">
-        {/* Hero */}
+        {/* Hero: two sides, one account */}
         <section className="relative overflow-hidden">
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-24 lg:pb-28">
-            <div className="flex animate-enter flex-col items-start gap-6">
-              <span className="pill pill-accent">
-                <Icon name="sparkles" size={14} />
-                For students done with cold DMs
-              </span>
-              <h1 className="text-display text-label">
-                <span className="mb-3 block text-title-3 font-semibold tracking-[-0.016em] text-accent">Vouch</span>
-                Skip the cold DMs. <span className="text-label-2">Hear it from inside.</span>
-              </h1>
-              <p className="max-w-[34rem] text-[1.1875rem] leading-[1.5] tracking-[-0.012em] text-label-2">
-                Stop paying for Premium to send DMs nobody answers. Vouch puts your resume directly in front of verified
-                students and alumni at the companies you want — real, spoken feedback in 48 hours for $15, and a real shot
-                at a referral when they like what they see.
-              </p>
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link href="/auth/signup" data-testid="cta-signup" className={btn('primary', 'lg')}>
-                  Sign up
-                </Link>
-                <Link href="/auth/login" data-testid="cta-login" className={btn('secondary', 'lg')}>
-                  Log in
-                </Link>
-              </div>
-              <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-footnote text-label-2">
-                <span className="inline-flex items-center gap-1.5">
-                  <Icon name="check" size={15} className="text-success" />
-                  $15 flat
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Icon name="check" size={15} className="text-success" />
-                  Back in 48h or refunded
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Icon name="check" size={15} className="text-success" />
-                  Direct line to alumni
-                </span>
-              </p>
-            </div>
-            <div className="animate-enter [animation-delay:120ms]">
-              <HeroVisual />
-            </div>
-          </div>
-        </section>
-
-        {/* The problem vs. Vouch */}
-        <section aria-labelledby="why-h" className="bg-surface py-20 sm:py-28">
-          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-            <p className="eyebrow">Why Vouch</p>
-            <h2 id="why-h" className="mt-2 max-w-3xl text-title-1 text-label">
-              Networking for feedback is broken. Vouch goes straight to it.
-            </h2>
-            <p className="mt-4 max-w-2xl text-callout text-label-2">
-              You shouldn&apos;t have to fake a coffee chat to find out what&apos;s wrong with your resume.
-            </p>
-            <div className="mt-12 grid gap-4 lg:grid-cols-2">
-              <div className="flex flex-col gap-4 rounded-[1.375rem] bg-canvas p-7">
-                <h3 className="text-title-3 text-label-2">The LinkedIn way</h3>
-                <ul className="flex flex-col gap-3">
-                  {OLD_WAY.map((t) => (
-                    <li key={t} className="flex items-start gap-3 text-callout text-label-2">
-                      <Icon name="x" size={18} className="mt-0.5 shrink-0 text-error" />
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="card flex flex-col gap-4 p-7 ring-1 ring-accent/30">
-                <h3 className="flex items-center gap-2 text-title-3 text-label">
-                  <VouchMark size={22} />
-                  The Vouch way
-                </h3>
-                <ul className="flex flex-col gap-3">
-                  {VOUCH_WAY.map((t) => (
-                    <li key={t} className="flex items-start gap-3 text-callout text-label">
-                      <Icon name="checkCircle" size={18} className="mt-0.5 shrink-0 text-success" />
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Referral path */}
-        <section aria-labelledby="ref-h" className="py-20 sm:py-28">
-          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-            <p className="eyebrow">From resume to referral</p>
-            <h2 id="ref-h" className="mt-2 max-w-3xl text-title-1 text-label">
-              Connect directly with alumni who can actually refer you.
-            </h2>
-            <p className="mt-4 max-w-2xl text-callout text-label-2">
-              A cold DM asks a stranger for a favor. On Vouch, an alum has already read your resume line by line — so when
-              they reach out, the conversation starts with them impressed.
-            </p>
-            <ol className="mt-12 grid gap-4 lg:grid-cols-3">
-              {REFERRAL_PATH.map((r, i) => (
-                <li key={r.title} className="card flex flex-col gap-3 p-6">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-[0.8rem] bg-accent-tint text-accent">
-                      <Icon name={r.icon} size={22} />
-                    </span>
-                    <span className="tabular text-footnote font-semibold text-label-2">Step {i + 1}</span>
-                  </div>
-                  <h3 className="mt-1 text-headline text-label">{r.title}</h3>
-                  <p className="text-subhead text-label-2">{r.body}</p>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[radial-gradient(60%_60%_at_50%_0%,var(--accent-tint),transparent)]"
+          />
+          <div className="mx-auto flex w-full max-w-4xl animate-enter flex-col items-center gap-6 px-4 pt-14 pb-10 text-center sm:px-6 sm:pt-24">
+            <span className="pill pill-accent">
+              <Icon name="person" size={14} />
+              Peer-to-peer resume reviews
+            </span>
+            <h1 className="text-display text-label">
+              <span className="mb-3 block text-title-3 font-semibold tracking-[-0.016em] text-accent">Vouch</span>
+              Get your resume reviewed. <span className="text-label-2">Or get paid to review.</span>
+            </h1>
+            <ul className="flex flex-wrap justify-center gap-2">
+              {['Students and alumni, both sides', 'One account, two modes', 'No subscription'].map((t) => (
+                <li key={t} className="pill bg-surface px-3 py-1 text-footnote font-medium text-label-2 shadow-1">
+                  {t}
                 </li>
               ))}
-            </ol>
-            <p className="mt-6 max-w-2xl text-footnote text-label-2">
-              Referrals are never bought or sold — you pay for feedback, and reviewers refer only when they genuinely want to.
-              That is what makes a Vouch referral worth something.
-            </p>
+            </ul>
+            <div className="flex w-full flex-col items-stretch justify-center gap-3 pt-1 sm:w-auto sm:flex-row">
+              <Link href="/auth/signup" data-testid="cta-signup" className={btn('primary', 'lg')}>
+                Get my resume reviewed
+              </Link>
+              <Link href="/auth/signup" data-testid="cta-reviewer" className={btn('label', 'lg')}>
+                Earn as a reviewer
+                <Icon name="arrowRight" size={18} />
+              </Link>
+            </div>
+            <dl className="grid w-full max-w-2xl grid-cols-2 gap-3 pt-4 text-left">
+              <div className="card flex flex-col gap-1 p-4 sm:p-5">
+                <dt className="eyebrow">Applicants</dt>
+                <dd className="tabular text-title-2 text-label">$15 flat</dd>
+                <dd className="text-footnote text-label-2">Back in 48h or refunded</dd>
+              </div>
+              <div className="card flex flex-col gap-1 p-4 sm:p-5">
+                <dt className="eyebrow">Reviewers</dt>
+                <dd className="tabular text-title-2 text-label">$48 to $80</dd>
+                <dd className="text-footnote text-label-2">An hour, at 15 min per review</dd>
+              </div>
+            </dl>
           </div>
         </section>
+
+        {/* Same review, two sides */}
+        <section aria-labelledby="story-h" className="pt-8 pb-16 sm:pt-12 sm:pb-24">
+          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+            <div className="flex flex-col items-center gap-2 text-center">
+              <p className="eyebrow">One review, two sides</p>
+              <h2 id="story-h" className="text-title-1 text-label">
+                Students helping students.
+              </h2>
+            </div>
+            <div className="mt-10">
+              <TwoSidedStory />
+            </div>
+          </div>
+        </section>
+
+        {/* For applicants | For reviewers */}
+        <Section id="sides-h" eyebrow="Pick your side" title="Two modes. One account. Switch anytime." tone="surface">
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="flex flex-col gap-6 rounded-[1.375rem] bg-canvas p-6 sm:p-8">
+              <SideTag icon="doc">For applicants</SideTag>
+              <h3 className="text-title-2 text-label">Real feedback from people who got in.</h3>
+              <ul className="grid gap-2 sm:grid-cols-3">
+                <Tile value="$15" label="flat per review" />
+                <Tile value="48h" label="or your money back" />
+                <Tile value="0" label="subscriptions" />
+              </ul>
+              <ul className="flex flex-col gap-3">
+                {APPLICANT_POINTS.map((p) => (
+                  <li key={p.text} className="flex items-center gap-3 text-callout text-label">
+                    <Icon name={p.icon} size={18} className="flex-none text-accent" />
+                    {p.text}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/auth/signup" className={btn('primary', 'lg', 'mt-auto self-start')}>
+                Get my resume reviewed
+              </Link>
+            </div>
+            <div className="flex flex-col gap-6 rounded-[1.375rem] bg-canvas p-6 sm:p-8">
+              <SideTag icon="mic">For reviewers</SideTag>
+              <h3 className="text-title-2 text-label">Landed an internship? Get paid to review.</h3>
+              <ul className="grid gap-2 sm:grid-cols-3">
+                <Tile value="15 min" label="per review" />
+                <Tile value="$12 to $20" label="per review" />
+                <Tile value="$48 to $80" label="an hour, at four reviews an hour" />
+              </ul>
+              <ul className="flex flex-col gap-3">
+                {REVIEWER_POINTS.map((p) => (
+                  <li key={p.text} className="flex items-center gap-3 text-callout text-label">
+                    <Icon name={p.icon} size={18} className="flex-none text-accent" />
+                    {p.text}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/auth/signup" className={btn('label', 'lg', 'mt-auto self-start')}>
+                Earn as a reviewer
+                <Icon name="arrowRight" size={18} />
+              </Link>
+            </div>
+          </div>
+        </Section>
+
+        {/* Why not cold DMs */}
+        <Section id="why-h" eyebrow="Why not cold DMs" title="Skip the cold DM. Get a real answer.">
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="flex flex-col gap-4 rounded-[1.375rem] bg-fill-2 p-6 sm:p-7">
+              <h3 className="text-title-3 text-label-2">The LinkedIn way</h3>
+              <ul className="flex flex-col gap-3">
+                {OLD_WAY.map((t) => (
+                  <li key={t} className="flex items-center gap-3 text-callout text-label-2">
+                    <Icon name="x" size={18} className="flex-none text-error" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="card flex flex-col gap-4 p-6 ring-1 ring-accent/30 sm:p-7">
+              <h3 className="flex items-center gap-2 text-title-3 text-label">
+                <VouchMark size={22} />
+                The Vouch way
+              </h3>
+              <ul className="flex flex-col gap-3">
+                {VOUCH_WAY.map((t) => (
+                  <li key={t} className="flex items-center gap-3 text-callout text-label">
+                    <Icon name="checkCircle" size={18} className="flex-none text-success" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Section>
 
         {/* Trust */}
-        <section aria-labelledby="trust-h" className="bg-surface py-20 sm:py-28">
-          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-            <p className="eyebrow">People you can trust</p>
-            <h2 id="trust-h" className="mt-2 max-w-3xl text-title-1 text-label">
-              Reviewed by students and alumni who already got in.
-            </h2>
-            <ul data-testid="value-bullets" className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {TRUST.map((v) => (
-                <li key={v.title} className="flex flex-col gap-3 rounded-[1.375rem] bg-canvas p-6">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-[0.8rem] bg-accent-tint text-accent">
-                    <Icon name={v.icon} size={22} />
-                  </span>
-                  <h3 className="mt-2 text-headline text-label">{v.title}</h3>
-                  <p className="text-subhead text-label-2">{v.body}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* Earn */}
-        <section aria-labelledby="earn-h" className="py-20 sm:py-28">
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
-            <div>
-              <p className="eyebrow">Landed the internship?</p>
-              <h2 id="earn-h" className="mt-2 text-title-1 text-label">
-                Get paid like an intern, on your own schedule.
-              </h2>
-              <p className="mt-4 max-w-xl text-callout text-label-2">
-                Verify your work email, switch to Reviewer Mode, and review resumes in 15-minute blocks between classes.
-                At four reviews an hour that&apos;s $48–$80 an hour — the kind of hourly pay you&apos;d expect from a top
-                internship. Your name stays private behind an alias, and you can pause anytime with Vacation Mode.
-              </p>
-              <p className="mt-3 max-w-xl text-footnote text-label-2">
-                $12 per standard review, $20 when an applicant picks you directly, plus $10 more for Express reviews.
-                Paid out through Stripe.
-              </p>
-              <Link href="/auth/signup" className={btn('primary', 'lg', 'mt-8')}>
-                Start reviewing
-                <Icon name="arrowRight" size={18} />
-              </Link>
-            </div>
-            <ul className="grid gap-3 sm:grid-cols-3">
-              {EARN.map((e) => (
-                <li key={e.label} className="card flex flex-col gap-1 p-5">
-                  <span className="tabular whitespace-nowrap text-title-2 font-bold tracking-[-0.02em] text-label">{e.value}</span>
-                  <span className="text-footnote text-label-2">{e.label}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        <Section id="trust-h" eyebrow="Trust" title="Verified on both sides." tone="surface">
+          <ul data-testid="value-bullets" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {TRUST.map((v) => (
+              <li key={v.title} className="flex flex-col gap-2 rounded-[1.375rem] bg-canvas p-5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-[0.75rem] bg-accent-tint text-accent">
+                  <Icon name={v.icon} size={20} />
+                </span>
+                <h3 className="mt-1 text-headline text-label">{v.title}</h3>
+                <span className="text-subhead text-label-2">{v.line}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
 
         {/* How it works */}
-        <section aria-labelledby="how-h" className="bg-surface py-20 sm:py-28">
-          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-            <p className="eyebrow">How it works</p>
-            <h2 id="how-h" className="mt-2 max-w-2xl text-title-1 text-label">
-              From upload to a real conversation in four steps.
-            </h2>
-            <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {STEPS.map((s, i) => (
-                <li key={s.title} className="card flex flex-col gap-3 p-6">
-                  <span className="tabular flex h-8 w-8 items-center justify-center rounded-full bg-label text-footnote font-semibold text-canvas">
-                    {i + 1}
-                  </span>
-                  <h3 className="mt-1 text-headline text-label">{s.title}</h3>
-                  <p className="text-subhead text-label-2">{s.body}</p>
-                </li>
-              ))}
-            </ol>
+        <Section id="how-h" eyebrow="How it works" title="Four steps on each side.">
+          <div className="grid gap-10 lg:gap-8">
+            <Steps label="Applicant" icon="doc" steps={APPLICANT_STEPS} />
+            <Steps label="Reviewer" icon="mic" steps={REVIEWER_STEPS} />
           </div>
-        </section>
+        </Section>
+
+        {/* Alumni & referrals */}
+        <Section id="ref-h" eyebrow="Alumni and referrals" title="Want a specific alum? Pick them." tone="surface">
+          <ol className="grid gap-3 md:grid-cols-3">
+            {(
+              [
+                ['person', 'Direct Alum Selection', 'Choose a verified reviewer. $25 instead of $15.'],
+                ['sparkles', 'High-potential flag', 'Strong resume? Your reviewer can flag you.'],
+                ['bubble', 'Connect', 'Accept, both names unlock, and a chat opens.'],
+              ] as [IconName, string, string][]
+            ).map(([icon, title, line], i) => (
+              <li key={title} className="flex flex-col gap-2 rounded-[1.375rem] bg-canvas p-5">
+                <div className="flex items-center justify-between">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-[0.75rem] bg-accent-tint text-accent">
+                    <Icon name={icon} size={20} />
+                  </span>
+                  <span className="tabular text-footnote font-semibold text-label-3">0{i + 1}</span>
+                </div>
+                <h3 className="mt-1 text-headline text-label">{title}</h3>
+                <span className="text-subhead text-label-2">{line}</span>
+              </li>
+            ))}
+          </ol>
+          <ul className="mt-6 flex flex-wrap gap-2">
+            <li className="pill pill-accent px-3 py-1 text-footnote">
+              <Icon name="sparkles" size={14} />A better shot at a referral than a cold DM
+            </li>
+            <li className="pill px-3 py-1 text-footnote">
+              <Icon name="shield" size={14} />
+              Referrals are never bought or sold
+            </li>
+            <li className="pill px-3 py-1 text-footnote">
+              <Icon name="check" size={14} />
+              Connecting is optional
+            </li>
+          </ul>
+        </Section>
 
         {/* Pricing */}
-        <section aria-labelledby="price-h" className="py-20 sm:py-28">
-          <div className="mx-auto grid w-full max-w-6xl items-start gap-10 px-4 sm:px-6 lg:grid-cols-2">
-            <div>
-              <p className="eyebrow">Pricing</p>
-              <h2 id="price-h" className="mt-2 text-title-1 text-label">
-                One review. One price.
-              </h2>
-              <p className="mt-4 max-w-md text-callout text-label-2">
-                A standard review from a verified employee is $15 — General or Specialized. Add only what helps.
-              </p>
-              <p className="mt-8 flex items-baseline gap-2">
-                <span className="tabular text-[4.5rem] leading-none font-bold tracking-[-0.04em] text-label">$15</span>
-                <span className="text-callout text-label-2">per review</span>
-              </p>
-            </div>
-            <ul className="list-group">
-              {ADDONS.map(([name, hint, price]) => (
-                <li key={name} className="flex items-center gap-4 px-5 py-4">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-callout font-medium text-label">{name}</p>
-                    <p className="text-footnote text-label-2">{hint}</p>
-                  </div>
-                  <span className="tabular text-callout font-semibold text-label">{price}</span>
-                </li>
-              ))}
-              <li className="px-5 py-4 text-footnote text-label-2">
-                Referrals are never for sale — payment covers document feedback only.
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        {/* Reviewers + final CTA */}
-        <section className="py-20 sm:py-28">
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 sm:px-6">
-            <div className="card grid items-center gap-6 p-8 sm:p-12 lg:grid-cols-[1fr_auto]">
-              <div>
-                <h2 className="text-title-1 text-label">Stop waiting on DMs. Get a real answer this week.</h2>
-                <p className="mt-3 max-w-xl text-callout text-label-2">
-                  $15, redacted, reviewed by someone who&apos;s already inside — back in 48 hours or your money back, and
-                  your best path to a referral from an alum who has seen your work.
-                </p>
+        <Section id="price-h" eyebrow="Pricing" title="Simple on both sides.">
+          <div className="grid gap-8 lg:grid-cols-2 lg:gap-6">
+            <div className="flex flex-col gap-4">
+              <div className="flex items-end justify-between gap-4">
+                <SideTag icon="doc">Applicants pay</SideTag>
+                <span className="flex items-baseline gap-1.5">
+                  <span className="tabular text-[2.75rem] leading-none font-bold tracking-[-0.04em] text-label">$15</span>
+                  <span className="text-footnote text-label-2">per review</span>
+                </span>
               </div>
-              <Link href="/auth/signup" className={btn('primary', 'lg')}>
-                Create your account
-                <Icon name="arrowRight" size={18} />
-              </Link>
+              <PriceRows rows={ADDONS} />
+            </div>
+            <div className="flex flex-col gap-4">
+              <div className="flex items-end justify-between gap-4">
+                <SideTag icon="mic">Reviewers earn</SideTag>
+                <span className="flex items-baseline gap-1.5">
+                  <span className="tabular text-[2.75rem] leading-none font-bold tracking-[-0.04em] text-label">$12</span>
+                  <span className="text-footnote text-label-2">per review</span>
+                </span>
+              </div>
+              <PriceRows rows={EARNINGS} />
+            </div>
+          </div>
+        </Section>
+
+        {/* Final CTA: both sides */}
+        <section aria-labelledby="cta-h" className="pb-20 sm:pb-28">
+          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+            <h2 id="cta-h" className="sr-only">
+              Get started
+            </h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="card flex flex-col items-start gap-4 p-7 sm:p-9">
+                <p className="eyebrow">Need a review?</p>
+                <span className="text-title-2 text-label">Back in 48 hours, or your money back.</span>
+                <Link href="/auth/signup" className={btn('primary', 'lg', 'mt-2')}>
+                  Get my resume reviewed
+                </Link>
+              </div>
+              <div className="card flex flex-col items-start gap-4 p-7 sm:p-9">
+                <p className="eyebrow">Have a work email?</p>
+                <span className="text-title-2 text-label">Earn $48 to $80 an hour reviewing.</span>
+                <Link href="/auth/signup" className={btn('label', 'lg', 'mt-2')}>
+                  Earn as a reviewer
+                  <Icon name="arrowRight" size={18} />
+                </Link>
+              </div>
             </div>
           </div>
         </section>
@@ -425,7 +414,7 @@ export default function Home() {
             <VouchMark size={18} />
             Vouch
           </span>
-          <span>Honest resume feedback from people already inside. $15 flat.</span>
+          <span>Peer-to-peer resume reviews · $15 flat</span>
         </div>
       </footer>
     </div>
