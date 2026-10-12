@@ -7,7 +7,7 @@ export default function SignUpPage() {
   const [state, action, pending] = useActionState(signUpAction, undefined);
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-6 py-16">
-      <h1 className="text-2xl font-bold">Create your CampusCue account</h1>
+      <h1 className="text-2xl font-bold">Create your Vouch account</h1>
       <form action={action} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1 text-sm font-medium">
           Full name

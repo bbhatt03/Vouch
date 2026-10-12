@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CampusCue",
+  title: "Vouch",
   description: "Verified peer resume reviews, $15 flat.",
 };
 

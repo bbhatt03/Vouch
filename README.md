@@ -1,10 +1,10 @@
-# CampusCue
+# Vouch
 
-CampusCue is a peer resume-review marketplace. Applicants (typically students) upload a resume, which is redacted entirely in the browser before anything leaves their machine, and order a review from a verified working professional: either general feedback or a specialized review matched to a target company, industry and weighted role mix. Reviewers annotate the resume with pins and record spoken feedback through the browser's speech recognition, with authenticity checks that keep the feedback human and original.
+Vouch is a peer resume-review marketplace. Applicants (typically students) upload a resume, which is redacted entirely in the browser before anything leaves their machine, and order a review from a verified working professional: either general feedback or a specialized review matched to a target company, industry and weighted role mix. Reviewers annotate the resume with pins and record spoken feedback through the browser's speech recognition, with authenticity checks that keep the feedback human and original.
 
 Reviewers earn per review through Stripe Connect payouts. Optional add-ons include Priority Express (24h), a cover letter / cold DM audit, direct reviewer selection and a V2 re-review token. When a reviewer flags a high-potential candidate, the applicant can accept a connection, which unmasks both parties and opens a chat. SLAs, reassignments and automatic refunds are enforced by a background sweep.
 
-The full design lives in [`docs/superpowers/specs/2026-10-10-campuscue-design.md`](docs/superpowers/specs/2026-10-10-campuscue-design.md).
+The full design lives in [`docs/superpowers/specs/2026-10-10-vouch-design.md`](docs/superpowers/specs/2026-10-10-vouch-design.md).
 
 ## Prerequisites
 
@@ -70,7 +70,7 @@ One Next.js 16 App Router app. Business logic is in `src/server/*` (server-only 
 
 - **Redaction:** PII detection, burn-in and rasterization happen in the browser. The original PDF is never uploaded; the server rejects any PDF that still has extractable text or metadata.
 - **Hashing:** work and student emails are never stored. Only `sha256(HASH_PEPPER + lower(trim(email)))` and the domain are kept.
-- **Zero audio:** speech recognition runs in the browser. CampusCue stores only the text segments, never audio. Note that Chrome's Web Speech API sends audio to the browser vendor's speech service.
+- **Zero audio:** speech recognition runs in the browser. Vouch stores only the text segments, never audio. Note that Chrome's Web Speech API sends audio to the browser vendor's speech service.
 
 ## Known limitations
 

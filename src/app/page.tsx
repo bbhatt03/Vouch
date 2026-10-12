@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-8 px-6 py-16">
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-        CampusCue — Verified peer resume reviews, $15 flat
+        Vouch — Verified peer resume reviews, $15 flat
       </h1>
       <ul className="flex flex-col gap-3 text-lg" data-testid="value-bullets">
         {bullets.map((b) => (

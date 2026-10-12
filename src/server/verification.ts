@@ -103,8 +103,8 @@ export async function startOtp(
   try {
     await sendMail({
       to: email.trim(),
-      subject: 'Your CampusCue verification code',
-      text: `Your CampusCue verification code is ${code}. It expires in 10 minutes.`,
+      subject: 'Your Vouch verification code',
+      text: `Your Vouch verification code is ${code}. It expires in 10 minutes.`,
     });
   } catch {
     await db.from('email_verifications').update({ consumed_at: now.toISOString() }).eq('id', data.id);

@@ -187,7 +187,7 @@ export async function submitReview(
       }
       await sendMail({
         to,
-        subject: 'Your CampusCue review is ready',
+        subject: 'Your Vouch review is ready',
         text: `Your resume review is ready.\n\nView it: ${env.appUrl()}/applicant/reviews/${ticketId}`,
       });
     }

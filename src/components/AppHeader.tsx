@@ -23,7 +23,7 @@ export async function AppHeader() {
   return (
     <header className="flex flex-wrap items-center gap-4 border-b px-6 py-3">
       <Link href={mode === 'reviewer' ? '/reviewer' : '/applicant'} className="text-lg font-bold">
-        CampusCue
+        Vouch
       </Link>
       <ModeToggle mode={mode} />
       <nav className="flex gap-4 text-sm">

@@ -198,7 +198,7 @@ async function refundFull(t: Row, report: SweepReport): Promise<void> {
     if (email) {
       await sendMail({
         to: email,
-        subject: 'Your CampusCue review was refunded',
+        subject: 'Your Vouch review was refunded',
         text: `We could not get your review done in time, so it has been refunded in full. Details: ${env.appUrl()}/applicant/reviews/${t.id}`,
       });
     }

@@ -151,7 +151,7 @@ export function DictationStudio({ segments, onChange }: { segments: Segment[]; o
         </ul>
       )}
       <p className="text-xs">
-        Audio is handled by your browser&apos;s speech service. CampusCue never records or stores audio — only the text transcript.
+        Audio is handled by your browser&apos;s speech service. Vouch never records or stores audio — only the text transcript.
       </p>
     </section>
   );

@@ -1,8 +1,8 @@
-# CampusCue — Design Spec (Localhost v1)
+# Vouch — Design Spec (Localhost v1)
 
 **Date:** 2026-10-10
-**Source:** "CampusCue: Master Product Blueprint & Partner Pitch Document" (provided by the product owner)
-**Goal:** Build the full CampusCue marketplace end to end, running entirely on localhost, with real services in local/test mode so that public deployment later is mostly an env-var swap.
+**Source:** "Vouch: Master Product Blueprint & Partner Pitch Document" (provided by the product owner)
+**Goal:** Build the full Vouch marketplace end to end, running entirely on localhost, with real services in local/test mode so that public deployment later is mostly an env-var swap.
 
 ## 0. Decisions log
 
@@ -57,7 +57,7 @@ tests/
 - **Mode toggle:** header switch `[ Applicant Mode ] <-> [ Reviewer Mode ]`. Stored in `profiles.active_mode`. Reviewer Mode is gated: if the user has no verified reviewer profile, the toggle leads to the reviewer verification page.
 - **Verification engine (shared):** one mechanism, two purposes: `student` (must be a `.edu` domain) and `work` (must be a domain present in the seeded `companies` table; adding companies via UI is out of scope for v1).
   - **Method A: Outbound OTP.** User enters email → server generates a 6-digit code, stores `sha256(code)` + domain + expiry (10 min) + attempts (max 5), sends code via SMTP. Raw email is used only in-memory to send, then discarded.
-  - **Method B: Inbound webhook.** Server issues a unique alias token (e.g. `verify+<token>@inbound.campuscue.local`). User emails it from their work/student address. `POST /api/verify/inbound` accepts parsed-email JSON (Postmark-inbound-like shape: `From`, `To`, headers incl. SPF/DKIM pass flags), matches the token, checks the sender domain and auth results. Localhost cannot receive mail, so this is exercised by `scripts/simulate-inbound.ts` and tests.
+  - **Method B: Inbound webhook.** Server issues a unique alias token (e.g. `verify+<token>@inbound.vouch.local`). User emails it from their work/student address. `POST /api/verify/inbound` accepts parsed-email JSON (Postmark-inbound-like shape: `From`, `To`, headers incl. SPF/DKIM pass flags), matches the token, checks the sender domain and auth results. Localhost cannot receive mail, so this is exercised by `scripts/simulate-inbound.ts` and tests.
   - On success: store `email_hash = sha256(HASH_PEPPER + lower(email))` (unique per purpose, so one email cannot verify two accounts) and the domain. Raw email discarded.
 - **Verified Student badge:** set `profiles.student_verified_at` + `student_domain` (e.g. `stateu.edu`). The badge (with school domain) appears on tickets shown to reviewers. Not required to submit tickets.
 - **Reviewer profile:** created on successful `work` verification with `company_id` from domain. Gets an alias like `Reviewer #A7F2`.
@@ -226,4 +226,4 @@ Admin console, reviewer ratings, adding new companies via UI, Deepgram fallback,
 - Rasterized redaction increases PDF size (~200–500 KB/page) and removes text selectability.
 - Inbound-email verification cannot be truly exercised on localhost; covered by simulation.
 - Stripe Connect must be enabled on the user's Stripe test account for payouts.
-- Web Speech API in Chrome sends audio to Google's speech service; "no audio stored by CampusCue" is true, but audio does leave the device via the browser vendor. This will be stated in the reviewer privacy notice.
+- Web Speech API in Chrome sends audio to Google's speech service; "no audio stored by Vouch" is true, but audio does leave the device via the browser vendor. This will be stated in the reviewer privacy notice.

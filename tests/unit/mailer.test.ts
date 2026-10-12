@@ -9,7 +9,7 @@ beforeEach(() => {
   createTransport.mockReset();
   createTransport.mockReturnValue({ sendMail: vi.fn(async () => undefined) });
   vi.stubEnv('SMTP_HOST', 'smtp.example.test');
-  vi.stubEnv('MAIL_FROM', 'CampusCue <no-reply@example.test>');
+  vi.stubEnv('MAIL_FROM', 'Vouch <no-reply@example.test>');
 });
 
 describe('mailer TLS', () => {

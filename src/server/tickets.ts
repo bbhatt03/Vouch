@@ -255,7 +255,7 @@ export async function handleCheckoutCompleted(
       const link = `${env.appUrl()}/applicant/reviews/${t.id}`;
       await sendMail({
         to: email,
-        subject: 'Your CampusCue review is in the queue',
+        subject: 'Your Vouch review is in the queue',
         text: `Payment received. A verified reviewer will pick up your resume soon. Track it here: ${link}`,
       });
     }

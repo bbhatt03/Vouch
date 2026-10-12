@@ -123,7 +123,7 @@ async function main(): Promise<void> {
     rows.push({ email: d.email, role: 'reviewer', detail: `${co.name} · ${d.tagSlugs.join(', ')}${fakePayments && d.payoutsEnabled ? ' · payouts on' : ''}` });
   }
 
-  console.log('\nCampusCue demo accounts (local development only)\n');
+  console.log('\nVouch demo accounts (local development only)\n');
   console.table(rows);
   console.log(`Password for all demo accounts: ${DEMO_PASSWORD}\n`);
 }
