@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useMemo, useState, useTransition } from 'react';
+import { useEffect, useId, useMemo, useState, useTransition } from 'react';
 import { fetchReviewerCards, submitNewReview } from '@/app/actions/tickets';
 import { normalizeWeights } from '@/lib/match-score';
 import { quote } from '@/lib/pricing';
@@ -10,6 +10,9 @@ import { FeedbackModeToggle, type FeedbackMode } from './FeedbackModeToggle';
 import { RoleBalanceSliders, type RoleTag } from './RoleBalanceSliders';
 import { ReviewerPicker } from './ReviewerPicker';
 import { QuoteSummary } from './QuoteSummary';
+import { btn } from './ui/Button';
+import { Icon } from './ui/Icon';
+import { Notice } from './ui/Layout';
 
 type Props = {
   resumes: { id: string; label: string }[];
@@ -82,134 +85,195 @@ export function NewReviewWizard({ resumes, companies, industries, roles, cancell
     });
   }
 
-  const section = 'flex flex-col gap-3 rounded-lg border p-4';
   return (
-    <div className="flex flex-col gap-6">
-      {cancelled && (
-        <p data-testid="checkout-cancelled" className="rounded border border-amber-400 bg-amber-50 p-3 text-sm">
-          Checkout cancelled — your draft was saved.
-        </p>
-      )}
-
-      <section className={section} aria-labelledby="sec-resume">
-        <h2 id="sec-resume" className="font-semibold">Resume</h2>
-        {resumes.length > 0 && (
-          <label className="flex flex-col gap-1 text-sm">
-            Resume
-            <select value={resumeId} onChange={(e) => setResumeId(e.target.value)} className="rounded border px-2 py-1">
-              {resumes.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.label}
-                </option>
-              ))}
-            </select>
-          </label>
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-8">
+      <div className="flex min-w-0 flex-col gap-5">
+        {cancelled && (
+          <Notice tone="warning" data-testid="checkout-cancelled">
+            Checkout cancelled — your draft was saved.
+          </Notice>
         )}
-        <Link href="/applicant/resumes/new?returnTo=/applicant/reviews/new" className="text-sm underline">
-          Upload a new resume
-        </Link>
-      </section>
 
-      <section className={section} aria-labelledby="sec-mode">
-        <h2 id="sec-mode" className="font-semibold">Feedback mode</h2>
-        <FeedbackModeToggle value={mode} onChange={setMode} />
-      </section>
+        <Step n={1} id="sec-resume" title="Resume" hint="Only the redacted copy is ever shared.">
+          {resumes.length > 0 && (
+            <label className="flex flex-col gap-1.5">
+              <span className="field-label">Resume</span>
+              <select value={resumeId} onChange={(e) => setResumeId(e.target.value)} className="input">
+                {resumes.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <Link href="/applicant/resumes/new?returnTo=/applicant/reviews/new" className={btn('tinted', 'sm', 'self-start')}>
+            <Icon name="upload" size={16} />
+            Upload a new resume
+          </Link>
+        </Step>
 
-      <section className={section} aria-labelledby="sec-target">
-        <h2 id="sec-target" className="font-semibold">Target</h2>
-        <label className="flex flex-col gap-1 text-sm">
-          Target company
-          <select value={companyId} onChange={(e) => {
-              setCompanyId(e.target.value);
-              setReviewerId(null);
-            }} className="rounded border px-2 py-1">
-            <option value="">Any company (alumni pool)</option>
-            {companies.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Industry
-          <select value={industryId} onChange={(e) => setIndustryId(e.target.value)} className="rounded border px-2 py-1">
-            <option value="">No preference</option>
-            {industries.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      </section>
+        <Step n={2} id="sec-mode" title="Feedback mode" hint="Same price either way.">
+          <FeedbackModeToggle value={mode} onChange={setMode} />
+        </Step>
 
-      {mode === 'specialized' && (
-        <section className={section} aria-labelledby="sec-roles">
-          <h2 id="sec-roles" className="font-semibold">Role balance</h2>
-          <RoleBalanceSliders roles={roles} weights={weights} onChange={setWeights} />
-        </section>
-      )}
-
-      <section className={section} aria-labelledby="sec-reviewer">
-        <h2 id="sec-reviewer" className="font-semibold">Reviewer</h2>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={direct} onChange={(e) => setDirect(e.target.checked)} />
-          Choose a specific reviewer (Direct Alum Selection, $25)
-        </label>
-        {direct && <ReviewerPicker cards={cards} value={reviewerId} onChange={setReviewerId} />}
-      </section>
-
-      <section className={section} aria-labelledby="sec-addons">
-        <h2 id="sec-addons" className="font-semibold">Add-ons</h2>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={express} onChange={(e) => setExpress(e.target.checked)} />
-          Priority Express (+$10, 24h)
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={coverLetter} onChange={(e) => setCoverLetter(e.target.checked)} />
-          Cover Letter / Cold DM Audit (+$10)
-        </label>
-        {coverLetter && (
-          <label className="flex flex-col gap-1 text-sm">
-            Cover letter or cold DM text
-            <textarea
-              value={coverText}
-              onChange={(e) => setCoverText(e.target.value)}
-              onBlur={() => setCoverBlurred(true)}
-              maxLength={5000}
-              rows={6}
-              className="rounded border px-2 py-1"
-            />
-          </label>
-        )}
-        {coverLetter && coverBlurred && coverMask.count > 0 && (
-          <div data-testid="cover-mask-preview" className="rounded border border-amber-400 bg-amber-50 p-3 text-sm">
-            <p className="font-medium">{coverMask.count} personal detail{coverMask.count === 1 ? '' : 's'} will be hidden from your reviewer</p>
-            <p className="mt-1 whitespace-pre-wrap text-gray-700">{coverMask.text}</p>
+        <Step n={3} id="sec-target" title="Target" hint="Who should review it.">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="flex flex-col gap-1.5">
+              <span className="field-label">Target company</span>
+              <select
+                value={companyId}
+                onChange={(e) => {
+                  setCompanyId(e.target.value);
+                  setReviewerId(null);
+                }}
+                className="input"
+              >
+                <option value="">Any company (alumni pool)</option>
+                {companies.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="field-label">Industry</span>
+              <select value={industryId} onChange={(e) => setIndustryId(e.target.value)} className="input">
+                <option value="">No preference</option>
+                {industries.map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.label}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
+          {mode === 'specialized' && (
+            <div className="flex flex-col gap-3 border-t border-separator pt-4" aria-labelledby="sec-roles">
+              <div>
+                <h3 id="sec-roles" className="text-headline text-label">
+                  Role balance
+                </h3>
+                <p className="text-footnote text-label-2">Add up to 3 roles. Weights always add up to 100%.</p>
+              </div>
+              <RoleBalanceSliders roles={roles} weights={weights} onChange={setWeights} />
+            </div>
+          )}
+        </Step>
+
+        <Step n={4} id="sec-reviewer" title="Reviewer" hint="Optional.">
+          <SwitchRow
+            label="Choose a specific reviewer (Direct Alum Selection, $25)"
+            hint="Pick from verified reviewers at your target company. Replaces the $15 standard review."
+            checked={direct}
+            onChange={setDirect}
+          />
+          {direct && <ReviewerPicker cards={cards} value={reviewerId} onChange={setReviewerId} />}
+        </Step>
+
+        <Step n={5} id="sec-addons" title="Add-ons" hint="Optional extras.">
+          <div className="flex flex-col divide-y divide-separator">
+            <div className="pb-3">
+              <SwitchRow label="Priority Express (+$10, 24h)" hint="Delivered within 24 hours instead of 48. Express fee refunded if late." checked={express} onChange={setExpress} />
+            </div>
+            <div className="flex flex-col gap-3 py-3">
+              <SwitchRow
+                label="Cover Letter / Cold DM Audit (+$10)"
+                hint="Your reviewer covers it in the same dictated review."
+                checked={coverLetter}
+                onChange={setCoverLetter}
+              />
+              {coverLetter && (
+                <label className="flex flex-col gap-1.5">
+                  <span className="field-label">Cover letter or cold DM text</span>
+                  <textarea
+                    value={coverText}
+                    onChange={(e) => setCoverText(e.target.value)}
+                    onBlur={() => setCoverBlurred(true)}
+                    maxLength={5000}
+                    rows={6}
+                    className="input"
+                  />
+                </label>
+              )}
+              {coverLetter && coverBlurred && coverMask.count > 0 && (
+                <Notice tone="warning" icon="eyeSlash" data-testid="cover-mask-preview">
+                  <p className="font-medium">
+                    {coverMask.count} personal detail{coverMask.count === 1 ? '' : 's'} will be hidden from your reviewer
+                  </p>
+                  <p className="mt-1 whitespace-pre-wrap text-label-2">{coverMask.text}</p>
+                </Notice>
+              )}
+            </div>
+            <div className="pt-3">
+              <SwitchRow label="V2 Re-Review Token (+$5)" hint="Send a revised draft back to the same reviewer for a second pass." checked={v2Token} onChange={setV2Token} />
+            </div>
+          </div>
+        </Step>
+      </div>
+
+      <aside className="flex flex-col gap-4 lg:sticky lg:top-20" aria-label="Order summary">
+        <QuoteSummary quote={q} />
+        {error && (
+          <Notice tone="error" role="alert">
+            {error}
+          </Notice>
         )}
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={v2Token} onChange={(e) => setV2Token(e.target.checked)} />
-          V2 Re-Review Token (+$5)
-        </label>
-      </section>
-
-      <QuoteSummary quote={q} />
-
-      {error && (
-        <p role="alert" className="text-sm text-red-700">
-          {error}
+        <button type="button" onClick={submit} disabled={pending} className={btn('primary', 'lg', 'w-full')}>
+          Continue to payment
+        </button>
+        <p className="flex items-center justify-center gap-1.5 text-footnote text-label-2">
+          <Icon name="lock" size={14} />
+          Delivered in 48h or refunded automatically.
         </p>
-      )}
-      <button
-        type="button"
-        onClick={submit}
-        disabled={pending}
-        className="w-fit rounded-md bg-foreground px-4 py-2 font-medium text-background disabled:opacity-60"
-      >
-        Continue to payment
-      </button>
+      </aside>
+    </div>
+  );
+}
+
+function Step({ n, id, title, hint, children }: { n: number; id: string; title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby={id}>
+      <div className="flex items-center gap-3">
+        <span aria-hidden="true" className="tabular flex h-7 w-7 flex-none items-center justify-center rounded-full bg-accent-tint text-footnote font-semibold text-accent">
+          {n}
+        </span>
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3">
+          <h2 id={id} className="text-title-3 text-label">
+            {title}
+          </h2>
+          {hint && <p className="text-footnote text-label-2">{hint}</p>}
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Settings-style row: label + hint on the left, a real checkbox styled as a switch on the right. */
+function SwitchRow({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
+  const id = useId();
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <label htmlFor={id} className="cursor-pointer text-callout font-medium text-label">
+          {label}
+        </label>
+        {hint && (
+          <p id={`${id}-hint`} className="text-footnote text-label-2">
+            {hint}
+          </p>
+        )}
+      </div>
+      <input
+        id={id}
+        type="checkbox"
+        className="switch"
+        checked={checked}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        onChange={(e) => onChange(e.target.checked)}
+      />
     </div>
   );
 }

@@ -14,13 +14,13 @@ export function ConnectionResponseButtons({ connectionId }: { connectionId: stri
       router.refresh();
     });
   return (
-    <span className="ml-auto flex items-center gap-2">
-      {error && <span className="text-sm text-red-700">{error}</span>}
-      <button type="button" disabled={pending} onClick={() => respond(true)} className="rounded-md bg-foreground px-3 py-1 text-sm text-background">
-        Accept
-      </button>
-      <button type="button" disabled={pending} onClick={() => respond(false)} className="rounded-md border px-3 py-1 text-sm">
+    <span className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-end">
+      {error && <span className="text-footnote text-error">{error}</span>}
+      <button type="button" disabled={pending} onClick={() => respond(false)} className="btn btn-secondary btn-sm">
         Decline
+      </button>
+      <button type="button" disabled={pending} onClick={() => respond(true)} className="btn btn-primary btn-sm">
+        Accept
       </button>
     </span>
   );

@@ -2,21 +2,24 @@ import { formatCents, type Quote } from '@/lib/pricing';
 
 export function QuoteSummary({ quote }: { quote: Quote }) {
   return (
-    <div className="rounded-lg border p-4">
-      <ul className="space-y-1">
+    <div className="card p-5 sm:p-6">
+      <h2 className="text-headline text-label">Order summary</h2>
+      <ul className="mt-4 flex flex-col gap-2.5">
         {quote.lineItems.map((li) => (
-          <li key={li.key} className="flex justify-between text-sm">
-            <span>{li.label}</span>
-            <span>{formatCents(li.priceCents)}</span>
+          <li key={li.key} className="flex justify-between gap-4 text-subhead">
+            <span className="text-label-2">{li.label}</span>
+            <span className="tabular text-label">{formatCents(li.priceCents)}</span>
           </li>
         ))}
       </ul>
-      <p className="mt-3 flex justify-between border-t pt-2 font-semibold">
-        <span>Total</span>
-        <span data-testid="quote-total">{formatCents(quote.priceCents)}</span>
+      <p className="mt-4 flex items-baseline justify-between border-t border-separator pt-4">
+        <span className="text-headline text-label">Total</span>
+        <span data-testid="quote-total" className="tabular text-title-2 text-label">
+          {formatCents(quote.priceCents)}
+        </span>
       </p>
-      <p className="mt-3 text-xs text-gray-600">One-time payment. No subscription.</p>
-      <p className="text-xs text-gray-600">Referrals are never for sale — payment covers document feedback only.</p>
+      <p className="mt-4 text-footnote text-label-2">One-time payment. No subscription.</p>
+      <p className="mt-1 text-footnote text-label-2">Referrals are never for sale — payment covers document feedback only.</p>
     </div>
   );
 }

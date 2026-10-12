@@ -5,10 +5,11 @@ import { useState } from 'react';
 export function ViewResumeLink({ id }: { id: string }) {
   const [err, setErr] = useState(false);
   return (
-    <>
+    <span className="inline-flex items-center gap-2">
+      {err && <span className="text-footnote text-error">Could not open.</span>}
       <a
         href={`/api/resumes/${id}/url`}
-        className="underline"
+        className="btn btn-secondary btn-sm"
         onClick={async (e) => {
           e.preventDefault();
           setErr(false);
@@ -20,7 +21,6 @@ export function ViewResumeLink({ id }: { id: string }) {
       >
         View redacted copy
       </a>
-      {err && <span className="ml-2 text-sm text-red-700">Could not open.</span>}
-    </>
+    </span>
   );
 }

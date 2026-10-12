@@ -2,6 +2,7 @@ import { requireUser } from '@/server/auth';
 import { listResumes } from '@/server/resumes';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { NewReviewWizard } from '@/components/NewReviewWizard';
+import { Page, PageHeader } from '@/components/ui/Layout';
 
 export default async function NewReviewPage({ searchParams }: { searchParams: Promise<{ cancelled?: string }> }) {
   const user = await requireUser();
@@ -14,8 +15,8 @@ export default async function NewReviewPage({ searchParams }: { searchParams: Pr
     supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
   ]);
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-8">
-      <h1 className="mb-6 text-2xl font-bold">New Review</h1>
+    <Page width="xl">
+      <PageHeader title="New Review" subtitle="Choose your resume and who should review it. A verified reviewer gets back to you within 48 hours." />
       <NewReviewWizard
         resumes={resumes.map((r) => ({ id: r.id, label: r.label }))}
         companies={companies ?? []}
@@ -24,6 +25,6 @@ export default async function NewReviewPage({ searchParams }: { searchParams: Pr
         cancelled={cancelled === '1'}
         fullName={profile?.full_name ?? ''}
       />
-    </main>
+    </Page>
   );
 }

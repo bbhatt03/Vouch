@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
+import { AnimatePresence, motion } from 'motion/react';
 
 const SCALE = 1.5;
 
@@ -65,18 +66,35 @@ export function PdfCanvas({
     };
   }, [doc, pages]);
 
-  if (error) return <p role="alert" className="text-sm text-red-600">{error}</p>;
-  if (pages.length === 0) return <p className="text-sm">Loading resume…</p>;
+  if (error)
+    return (
+      <p role="alert" className="notice notice-error">
+        {error}
+      </p>
+    );
+  if (pages.length === 0)
+    return (
+      <div className="mx-auto flex aspect-[8.5/11] w-full max-w-[34rem] items-center justify-center rounded-md bg-surface text-subhead text-label-2" style={{ boxShadow: 'var(--pdf-shadow)' }}>
+        <span className="flex items-center gap-2">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-fill-strong border-t-accent-fill" aria-hidden="true" />
+          Loading resume…
+        </span>
+      </div>
+    );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col items-center gap-5">
       {pages.map((p) => (
         <div
           key={p.page}
           data-testid={`pdf-page-${p.page}`}
-          className={`relative border bg-white ${onAddPin ? 'cursor-crosshair' : ''}`}
+          className={`relative rounded-[0.25rem] bg-white ${onAddPin ? 'cursor-crosshair' : ''}`}
           // Size so a whole page fits in the viewport height (keeps every pin target on screen).
-          style={{ aspectRatio: `${p.width} / ${p.height}`, width: `min(100%, 800px, max(320px, calc((100vh - 160px) * ${p.width / p.height})))` }}
+          style={{
+            aspectRatio: `${p.width} / ${p.height}`,
+            width: `min(100%, 800px, max(320px, calc((100vh - 160px) * ${p.width / p.height})))`,
+            boxShadow: 'var(--pdf-shadow)',
+          }}
           onClick={(e) => {
             if (!onAddPin) return;
             const r = e.currentTarget.getBoundingClientRect();
@@ -90,29 +108,35 @@ export function PdfCanvas({
               if (el) canvases.current.set(p.page, el);
               else canvases.current.delete(p.page);
             }}
-            className="block h-full w-full"
+            className="block h-full w-full rounded-[0.25rem]"
           />
-          {pins.map((pin, i) =>
-            pin.page !== p.page ? null : (
-              <button
-                key={pin.id}
-                type="button"
-                data-testid="pin-marker"
-                aria-label={`Pin ${i + 1}`}
-                title={pin.note}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelectPin?.(pin.id);
-                }}
-                className={`absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-bold text-white ${
-                  pin.id === activePinId ? 'bg-red-600 ring-2 ring-red-300' : 'bg-blue-600'
-                }`}
-                style={{ left: `${pin.x * 100}%`, top: `${pin.y * 100}%` }}
-              >
-                {i + 1}
-              </button>
-            ),
-          )}
+          <AnimatePresence>
+            {pins.map((pin, i) =>
+              pin.page !== p.page ? null : (
+                <motion.button
+                  key={pin.id}
+                  type="button"
+                  data-testid="pin-marker"
+                  aria-label={`Pin ${i + 1}`}
+                  title={pin.note}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectPin?.(pin.id);
+                  }}
+                  initial={{ scale: 0.4, opacity: 0 }}
+                  animate={{ scale: pin.id === activePinId ? 1.18 : 1, opacity: 1 }}
+                  exit={{ scale: 0.4, opacity: 0 }}
+                  whileTap={{ scale: 0.9 }}
+                  className={`absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[0.75rem] font-bold text-white shadow-[0_0_0_2.5px_#fff,0_3px_10px_rgb(0_0_0/0.3)] ${
+                    pin.id === activePinId ? 'z-10 bg-[#ff6a00]' : 'bg-[#0071e3]'
+                  }`}
+                  style={{ left: `${pin.x * 100}%`, top: `${pin.y * 100}%` }}
+                >
+                  {i + 1}
+                </motion.button>
+              ),
+            )}
+          </AnimatePresence>
         </div>
       ))}
     </div>

@@ -1,15 +1,17 @@
 import { redirect } from 'next/navigation';
 import { requireUser } from '@/server/auth';
 import { VerifyEmailForm } from '@/components/VerifyEmailForm';
+import { Page, PageHeader } from '@/components/ui/Layout';
 
 export default async function VerifyStudentPage() {
   const { profile } = await requireUser();
   if (profile.student_verified_at) redirect('/applicant?verified=student');
   return (
-    <main className="mx-auto w-full max-w-xl flex-1 px-6 py-8">
-      <h1 className="mb-2 text-2xl font-bold">Verify your student email</h1>
-      <p className="mb-6 text-sm">Verify a .edu address to get the Verified Student badge on your reviews.</p>
-      <VerifyEmailForm purpose="student" />
-    </main>
+    <Page width="md">
+      <PageHeader eyebrow="Verified Student" title="Verify your student email" subtitle="Verify a .edu address to get the Verified Student badge on your reviews." />
+      <div className="card p-5 sm:p-7">
+        <VerifyEmailForm purpose="student" />
+      </div>
+    </Page>
   );
 }

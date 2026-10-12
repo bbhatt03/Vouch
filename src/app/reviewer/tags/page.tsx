@@ -1,6 +1,8 @@
 import { requireReviewer } from '@/server/auth';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { TagPicker } from '@/components/TagPicker';
+import { Icon } from '@/components/ui/Icon';
+import { Page, PageHeader } from '@/components/ui/Layout';
 
 export default async function ReviewerTagsPage() {
   const { reviewer } = await requireReviewer();
@@ -11,15 +13,24 @@ export default async function ReviewerTagsPage() {
     supabase.from('companies').select('name').eq('id', reviewer.company_id).maybeSingle(),
   ]);
   return (
-    <main className="mx-auto w-full max-w-xl flex-1 px-6 py-8">
-      <h1 className="mb-2 text-2xl font-bold">Your expertise tags</h1>
-      <p className="mb-1 text-sm">
-        Verified company: <span data-testid="reviewer-company" className="font-medium">{company?.name ?? 'Unknown'}</span>
-      </p>
-      <p className="mb-6 text-sm">
-        Your alias: <span className="font-medium">{reviewer.alias}</span>
-      </p>
+    <Page width="md">
+      <PageHeader title="Your expertise tags" subtitle="Tags decide which tickets reach your queue. Your company is verified; your expertise is self-declared." />
+      <div className="list-group">
+        <p className="flex items-center gap-3 px-5 py-3.5 text-subhead">
+          <Icon name="building" size={18} className="text-label-2" />
+          <span className="text-label-2">Verified company</span>
+          <span data-testid="reviewer-company" className="ml-auto inline-flex items-center gap-1.5 font-medium text-label">
+            {company?.name ?? 'Unknown'}
+            <Icon name="checkCircle" size={16} className="text-success" />
+          </span>
+        </p>
+        <p className="flex items-center gap-3 px-5 py-3.5 text-subhead">
+          <Icon name="person" size={18} className="text-label-2" />
+          <span className="text-label-2">Your alias</span>
+          <span className="ml-auto font-medium text-label">{reviewer.alias}</span>
+        </p>
+      </div>
       <TagPicker tags={tags ?? []} initial={(mine ?? []).map((m) => m.tag_id)} />
-    </main>
+    </Page>
   );
 }

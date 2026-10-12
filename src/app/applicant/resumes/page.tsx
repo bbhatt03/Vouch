@@ -1,36 +1,52 @@
-import Link from 'next/link';
 import { requireUser } from '@/server/auth';
 import { listResumes } from '@/server/resumes';
 import { ViewResumeLink } from '@/components/ViewResumeLink';
+import { ButtonLink } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/Icon';
+import { EmptyState, IconTile, Page, PageHeader } from '@/components/ui/Layout';
 
 export default async function ResumesPage() {
   const user = await requireUser();
   const resumes = await listResumes(user.id);
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-8">
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Your resumes</h1>
-        <Link href="/applicant/resumes/new" className="underline">
-          Upload new resume
-        </Link>
-      </div>
+    <Page>
+      <PageHeader
+        title="Your resumes"
+        subtitle={
+          <span className="inline-flex items-center gap-1.5">
+            <Icon name="lock" size={15} className="text-success" />
+            Only redacted copies are stored. Originals never leave your browser.
+          </span>
+        }
+        actions={
+          <ButtonLink href="/applicant/resumes/new">
+            <Icon name="upload" size={18} />
+            Upload new resume
+          </ButtonLink>
+        }
+      />
       {resumes.length === 0 ? (
-        <p className="text-sm">No resumes yet.</p>
+        <EmptyState icon="doc" title="No resumes yet">
+          Upload a PDF and we&apos;ll black out your personal details before anything is saved.
+        </EmptyState>
       ) : (
-        <ul className="space-y-2">
+        <ul className="list-group" style={{ ['--inset' as string]: '4.25rem' }}>
           {resumes.map((r) => (
-            <li key={r.id} data-testid="resume-row" data-resume-id={r.id} className="flex items-center justify-between rounded border p-3">
-              <span>
-                <span className="font-medium">{r.label}</span>{' '}
-                <span className="text-sm text-gray-600">
+            <li key={r.id} data-testid="resume-row" data-resume-id={r.id} className="flex flex-wrap items-center gap-4 px-4 py-4 sm:px-5">
+              <IconTile name="doc" />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-headline text-label">{r.label}</span>
+                <span className="text-footnote text-label-2">
                   {r.pageCount} {r.pageCount === 1 ? 'page' : 'pages'} · {new Date(r.createdAt).toLocaleDateString()}
                 </span>
               </span>
-              <ViewResumeLink id={r.id} />
+              <span className="text-subhead">
+                <ViewResumeLink id={r.id} />
+              </span>
             </li>
           ))}
         </ul>
       )}
-    </main>
+    </Page>
   );
 }

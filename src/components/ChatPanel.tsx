@@ -1,7 +1,9 @@
 'use client';
-import { useCallback, useEffect, useState, useTransition } from 'react';
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { createBrowserSupabase } from '@/lib/supabase/browser';
 import { sendMessageAction } from '@/app/actions/connections';
+import { Icon } from './ui/Icon';
 
 type Msg = { id: string; sender_id: string; body: string; created_at: string };
 
@@ -10,6 +12,13 @@ export function ChatPanel({ connectionId, userId, initial }: { connectionId: str
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // Keep the newest message in view.
+  useEffect(() => {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages.length]);
 
   const refresh = useCallback(async () => {
     const supabase = createBrowserSupabase();
@@ -55,34 +64,58 @@ export function ChatPanel({ connectionId, userId, initial }: { connectionId: str
   };
 
   return (
-    <section className="mt-6">
-      <ul className="space-y-2" aria-label="Messages">
-        {messages.map((m) => (
-          <li
-            key={m.id}
-            data-testid="chat-message"
-            className={`max-w-[80%] rounded border px-3 py-2 text-sm ${m.sender_id === userId ? 'ml-auto' : ''}`}
-          >
-            {m.body}
+    <section className="card flex flex-col overflow-hidden">
+      <ul ref={listRef} className="flex max-h-[60vh] min-h-[16rem] flex-col gap-1.5 overflow-y-auto p-4 sm:p-5" aria-label="Messages">
+        {messages.length === 0 && (
+          <li className="m-auto flex flex-col items-center gap-2 py-8 text-center text-subhead text-label-2">
+            <Icon name="bubble" size={28} className="text-label-3" />
+            Say hello — this chat is just between the two of you.
           </li>
-        ))}
+        )}
+        <AnimatePresence initial={false}>
+          {messages.map((m) => {
+            const mine = m.sender_id === userId;
+            return (
+              <motion.li
+                key={m.id}
+                layout="position"
+                initial={{ opacity: 0, y: 10, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                data-testid="chat-message"
+                className={`max-w-[80%] rounded-[1.25rem] px-3.5 py-2 text-callout break-words whitespace-pre-wrap ${
+                  mine ? 'origin-bottom-right self-end rounded-br-md bg-accent-fill text-white' : 'origin-bottom-left self-start rounded-bl-md bg-fill text-label'
+                }`}
+              >
+                {m.body}
+              </motion.li>
+            );
+          })}
+        </AnimatePresence>
       </ul>
-      <form onSubmit={send} className="mt-4 flex flex-col gap-2">
-        <label htmlFor="chat-message-input" className="text-sm font-medium">
+      <form onSubmit={send} className="flex flex-col gap-2 border-t border-separator bg-surface-2 p-3">
+        <label htmlFor="chat-message-input" className="sr-only">
           Message
         </label>
-        <textarea
-          id="chat-message-input"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          maxLength={2000}
-          rows={3}
-          className="rounded border p-2"
-        />
-        {error && <p className="text-sm text-red-700">{error}</p>}
-        <button type="submit" disabled={pending || text.trim().length === 0} className="self-end rounded-md bg-foreground px-4 py-2 text-background">
-          Send
-        </button>
+        <div className="flex items-end gap-2">
+          <textarea
+            id="chat-message-input"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            maxLength={2000}
+            rows={2}
+            placeholder="Write a message"
+            className="input min-h-0 flex-1 resize-none rounded-[1.25rem] py-2"
+          />
+          <button type="submit" disabled={pending || text.trim().length === 0} className="btn btn-primary btn-sm">
+            <Icon name="send" size={16} />
+            Send
+          </button>
+        </div>
+        {error && (
+          <p role="alert" className="px-1 text-footnote text-error">
+            {error}
+          </p>
+        )}
       </form>
     </section>
   );

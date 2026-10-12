@@ -3,7 +3,9 @@ import { useCallback, useEffect, useState, useTransition } from 'react';
 import { claimAction, refreshQueue } from '@/app/actions/queue';
 import { createBrowserSupabase } from '@/lib/supabase/browser';
 import type { QueueItem } from '@/server/matching';
+import { AnimatePresence } from 'motion/react';
 import { QueueCard } from './QueueCard';
+import { EmptyState, Notice } from './ui/Layout';
 
 export function QueueList({ initial }: { initial: QueueItem[] }) {
   const [items, setItems] = useState(initial);
@@ -45,17 +47,21 @@ export function QueueList({ initial }: { initial: QueueItem[] }) {
   return (
     <div className="flex flex-col gap-3">
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <Notice tone="error" role="alert">
           {error}
-        </p>
+        </Notice>
       )}
       {items.length === 0 ? (
-        <p className="text-sm text-gray-600">No matching tickets right now.</p>
+        <EmptyState icon="doc" title="No matching tickets right now.">
+          New tickets appear here automatically. Broaden your tags to see more.
+        </EmptyState>
       ) : (
         <ul className="flex flex-col gap-3">
-          {items.map((i) => (
-            <QueueCard key={i.ticketId} item={i} onClaim={claim} busy={pending} />
-          ))}
+          <AnimatePresence initial={true}>
+            {items.map((i, idx) => (
+              <QueueCard key={i.ticketId} item={i} onClaim={claim} busy={pending} index={idx} />
+            ))}
+          </AnimatePresence>
         </ul>
       )}
     </div>

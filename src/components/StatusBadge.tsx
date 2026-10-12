@@ -11,9 +11,20 @@ export const STATUS_LABELS: Record<TicketStatus, string> = {
   cancelled: 'Cancelled',
 };
 
+const TONE: Record<TicketStatus, string> = {
+  draft: '',
+  pending_payment: 'pill-warning',
+  queued: 'pill-accent',
+  claimed: 'pill-accent',
+  submitted: 'pill-success',
+  completed: 'pill-success',
+  refunded: 'pill-warning',
+  cancelled: '',
+};
+
 export function StatusBadge({ status }: { status: TicketStatus }) {
   return (
-    <span data-testid="status-badge" className="rounded-full border px-2 py-0.5 text-xs font-medium">
+    <span data-testid="status-badge" className={`pill ${TONE[status]}`}>
       {STATUS_LABELS[status]}
     </span>
   );

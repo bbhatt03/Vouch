@@ -6,11 +6,16 @@ export function ResumeCheckoutButton({ ticketId }: { ticketId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   return (
-    <span>
+    <span className="inline-flex items-center gap-2">
+      {error && (
+        <span role="alert" className="text-footnote text-error">
+          {error}
+        </span>
+      )}
       <button
         type="button"
         disabled={pending}
-        className="underline disabled:opacity-60"
+        className="btn btn-tinted btn-sm"
         onClick={() =>
           startTransition(async () => {
             setError(null);
@@ -22,7 +27,6 @@ export function ResumeCheckoutButton({ ticketId }: { ticketId: string }) {
       >
         Resume checkout
       </button>
-      {error && <span role="alert" className="ml-2 text-sm text-red-700">{error}</span>}
     </span>
   );
 }

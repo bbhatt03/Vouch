@@ -25,11 +25,11 @@ export function FakeOnboardingButton({ account, returnUrl }: { account: string; 
     setBusy(false);
   }
   return (
-    <div>
-      <button type="button" data-testid="fake-onboarding-complete" onClick={complete} disabled={busy} className="rounded bg-black px-4 py-2 text-white disabled:opacity-50">
+    <div className="flex flex-col">
+      <button type="button" data-testid="fake-onboarding-complete" onClick={complete} disabled={busy} className="btn btn-primary btn-lg w-full">
         Complete onboarding (test)
       </button>
-      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-center text-footnote text-error">{error}</p>}
     </div>
   );
 }

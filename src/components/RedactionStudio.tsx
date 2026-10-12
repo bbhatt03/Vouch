@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { detectPii } from '@/lib/redaction/pii-detect';
 import type { PageInfo, RedactionBox } from '@/lib/redaction/types';
+import { Icon } from './ui/Icon';
+import { IconTile, Notice } from './ui/Layout';
 
 const SCALE = 1.5;
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -133,107 +135,129 @@ export function RedactionStudio({ fullName, returnTo }: { fullName: string; retu
   }
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm">Your original file never leaves this browser. Only the blacked-out copy is uploaded.</p>
-      <div>
-        <label htmlFor="resume-pdf" className="block text-sm font-medium">
-          Resume PDF
-        </label>
-        <input id="resume-pdf" type="file" accept="application/pdf" onChange={onFile} className="mt-1 text-sm" />
+    <div className="flex flex-col gap-5">
+      <Notice tone="success" icon="lock">
+        Your original file never leaves this browser. Only the blacked-out copy is uploaded.
+      </Notice>
+      <div
+        className={`pressable group relative flex flex-col items-center justify-center gap-2 rounded-[1.375rem] border-2 border-dashed border-separator bg-surface text-center transition-colors focus-within:border-accent-fill hover:border-accent-fill ${
+          doc ? 'px-4 py-4 sm:flex-row sm:gap-4' : 'px-6 py-12'
+        }`}
+      >
+        <input
+          id="resume-pdf"
+          type="file"
+          accept="application/pdf"
+          onChange={onFile}
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        />
+        <IconTile name="upload" size={doc ? 'md' : 'lg'} />
+        <div className="pointer-events-none flex flex-col gap-0.5">
+          <label htmlFor="resume-pdf" className="text-headline text-label">
+            Resume PDF
+          </label>
+          <p className="text-footnote text-label-2">
+            {doc ? 'Choose a different file' : 'Drop your PDF here or click to choose · up to 10 MB, 5 pages'}
+          </p>
+        </div>
       </div>
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <Notice tone="error" role="alert">
           {error}
-        </p>
+        </Notice>
       )}
       {doc && (
         <>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               aria-pressed={addMode}
               onClick={() => setAddMode((v) => !v)}
-              className={`rounded border px-3 py-1 text-sm ${addMode ? 'bg-black text-white' : ''}`}
+              className={`btn btn-sm ${addMode ? 'btn-label' : 'btn-secondary'}`}
             >
+              <Icon name="rectangle" size={16} />
               Add blackout box
             </button>
-            <span data-testid="redaction-count" className="text-sm">
+            <span data-testid="redaction-count" className="pill pill-success tabular">
               {boxes.length} items redacted
             </span>
+            <span className="text-footnote text-label-2">
+              {addMode ? 'Drag across anything else you want hidden.' : 'Review the boxes. Use × to remove one.'}
+            </span>
           </div>
-          <div className="space-y-6">
-            {pages.map((p) => (
-              <div
-                key={p.page}
-                data-testid={`redaction-page-${p.page}`}
-                className="relative border"
-                style={{ width: p.width * SCALE, height: p.height * SCALE, cursor: addMode ? 'crosshair' : 'default', touchAction: addMode ? 'none' : 'auto' }}
-                onPointerDown={(e) => onDown(e, p.page)}
-                onPointerMove={onMove}
-                onPointerUp={(e) => onUp(e, p)}
-              >
-                <canvas
-                  ref={(c) => {
-                    if (c) canvases.current.set(p.page, c);
-                    else canvases.current.delete(p.page);
+          <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+            <div className="flex w-fit flex-col gap-6">
+              {pages.map((p) => (
+                <div
+                  key={p.page}
+                  data-testid={`redaction-page-${p.page}`}
+                  className="relative overflow-visible rounded-[0.25rem] bg-white"
+                  style={{
+                    width: p.width * SCALE,
+                    height: p.height * SCALE,
+                    cursor: addMode ? 'crosshair' : 'default',
+                    touchAction: addMode ? 'none' : 'auto',
+                    boxShadow: 'var(--pdf-shadow)',
                   }}
-                  style={{ width: p.width * SCALE, height: p.height * SCALE }}
-                />
-                {boxes
-                  .filter((b) => b.page === p.page)
-                  .map((b) => (
-                    <div
-                      key={b.id}
-                      data-testid="redaction-box"
-                      data-reason={b.reason}
-                      className="absolute bg-black/70 outline outline-1 outline-red-500"
-                      style={{ left: b.x * SCALE, top: (p.height - b.y - b.h) * SCALE, width: b.w * SCALE, height: b.h * SCALE }}
-                    >
-                      <button
-                        type="button"
-                        aria-label="Remove box"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={() => setBoxes((bs) => bs.filter((x) => x.id !== b.id))}
-                        className="absolute -right-2 -top-2 h-4 w-4 rounded-full bg-red-600 text-[10px] leading-4 text-white"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                {drag && drag.page === p.page && (
-                  <div
-                    className="pointer-events-none absolute bg-black/40"
-                    style={{
-                      left: Math.min(drag.x0, drag.x1) * SCALE,
-                      top: Math.min(drag.y0, drag.y1) * SCALE,
-                      width: Math.abs(drag.x1 - drag.x0) * SCALE,
-                      height: Math.abs(drag.y1 - drag.y0) * SCALE,
+                  onPointerDown={(e) => onDown(e, p.page)}
+                  onPointerMove={onMove}
+                  onPointerUp={(e) => onUp(e, p)}
+                >
+                  <canvas
+                    ref={(c) => {
+                      if (c) canvases.current.set(p.page, c);
+                      else canvases.current.delete(p.page);
                     }}
+                    style={{ width: p.width * SCALE, height: p.height * SCALE }}
                   />
-                )}
-              </div>
-            ))}
+                  {boxes
+                    .filter((b) => b.page === p.page)
+                    .map((b) => (
+                      <div
+                        key={b.id}
+                        data-testid="redaction-box"
+                        data-reason={b.reason}
+                        className="absolute rounded-[2px] bg-neutral-950/85 ring-1 ring-black/40"
+                        style={{ left: b.x * SCALE, top: (p.height - b.y - b.h) * SCALE, width: b.w * SCALE, height: b.h * SCALE }}
+                      >
+                        <button
+                          type="button"
+                          aria-label="Remove box"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={() => setBoxes((bs) => bs.filter((x) => x.id !== b.id))}
+                          className="absolute -top-2.5 -right-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-neutral-700 text-white shadow ring-2 ring-white transition-[scale] duration-100 hover:bg-[#d70015] active:scale-90"
+                        >
+                          <Icon name="x" size={11} strokeWidth={2.6} />
+                        </button>
+                      </div>
+                    ))}
+                  {drag && drag.page === p.page && (
+                    <div
+                      className="pointer-events-none absolute rounded-[2px] bg-neutral-950/45 ring-2 ring-[#0071e3]"
+                      style={{
+                        left: Math.min(drag.x0, drag.x1) * SCALE,
+                        top: Math.min(drag.y0, drag.y1) * SCALE,
+                        width: Math.abs(drag.x1 - drag.x0) * SCALE,
+                        height: Math.abs(drag.y1 - drag.y0) * SCALE,
+                      }}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
-          <div>
-            <label htmlFor="resume-label" className="block text-sm font-medium">
-              Resume label
-            </label>
-            <input
-              id="resume-label"
-              value={label}
-              maxLength={80}
-              onChange={(e) => setLabel(e.target.value)}
-              className="mt-1 rounded border px-2 py-1 text-sm"
-            />
+          <div className="material-thick sticky bottom-4 z-10 flex flex-col gap-3 rounded-[1.375rem] p-3 sm:flex-row sm:items-end sm:p-4">
+            <div className="flex flex-1 flex-col gap-1.5">
+              <label htmlFor="resume-label" className="field-label">
+                Resume label
+              </label>
+              <input id="resume-label" value={label} maxLength={80} onChange={(e) => setLabel(e.target.value)} className="input" />
+            </div>
+            <button type="button" disabled={busy} onClick={upload} className="btn btn-primary">
+              <Icon name="lock" size={17} />
+              Confirm &amp; upload redacted copy
+            </button>
           </div>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={upload}
-            className="rounded bg-black px-4 py-2 text-sm text-white disabled:opacity-50"
-          >
-            Confirm &amp; upload redacted copy
-          </button>
         </>
       )}
     </div>
