@@ -19,6 +19,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset && npm run db:types",
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
+    "db:link": "supabase link",
+    "db:push": "supabase db push --include-seed",
     "worker": "tsx scripts/worker.ts",
     "stripe:listen": "stripe listen --forward-to localhost:3000/api/stripe/webhook",
     "seed:demo": "tsx scripts/seed-demo.ts",

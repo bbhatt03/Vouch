@@ -30,28 +30,11 @@ With no Stripe keys the app uses a built-in fake payments provider (a "Test chec
 
 `npm run seed:demo` is idempotent and creates `applicant@demo.test` (student-verified), `reviewer.acme@demo.test` (payouts enabled) and `reviewer.globex@demo.test`. It prints the accounts and the shared local demo password.
 
-## Adding your keys at the end
+## Stripe, Supabase cloud, email and deployment
 
-### Stripe (test mode)
+**Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md)** — local Supabase + Stripe test mode (Part A), then Supabase cloud, Resend, Stripe webhooks, Vercel and the deadline job (Part B).
 
-1. In `.env.local` set:
-   - `STRIPE_SECRET_KEY` (`sk_test_...`)
-   - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (`pk_test_...`)
-   - `STRIPE_WEBHOOK_SECRET`: the `whsec_...` value printed by `stripe listen` (run `stripe login` once first).
-2. Enable **Connect** in the Stripe dashboard (test mode), required for reviewer payouts.
-3. Run `npm run db:reset && npm run seed:demo`. Demo reviewers created in fake mode carry fake Connect account ids (`fake_acct_...`) that Stripe rejects; the reset removes them and the seed (which skips fake ids when Stripe is active) recreates the demo accounts so reviewers onboard through real Stripe Connect. Skipping this step makes payouts fail.
-4. Run `npm run dev:all:stripe` (web + SLA worker + `stripe listen` forwarding to `/api/stripe/webhook`).
-
-If `PAYMENTS_PROVIDER` is unset, the app uses Stripe when `STRIPE_SECRET_KEY` is set and the fake provider otherwise (outside production only: in production it refuses to start payments unless `STRIPE_SECRET_KEY` or `PAYMENTS_PROVIDER=fake` is set). Set `PAYMENTS_PROVIDER=fake` to force the fake one; any other value is an error.
-
-### Production (later)
-
-- **Supabase:** create a project; set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`; push the migrations in `supabase/migrations`.
-- **Email:** Resend SMTP credentials in `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`; also configure Supabase Auth SMTP.
-- **Storage:** resumes use Supabase Storage. To use Cloudflare R2 (or any S3-compatible store), swap the storage calls in `src/server/resumes.ts` for an S3 client.
-- **`HASH_PEPPER`:** a long random secret. Changing it invalidates all stored email hashes.
-- **`CRON_SECRET`:** set it and schedule `POST /api/cron/sla` with `Authorization: Bearer $CRON_SECRET` (for example Vercel Cron every minute). Never set `ALLOW_TEST_CLOCK` in production.
-- Also set `APP_URL`, `INBOUND_EMAIL_DOMAIN` and `INBOUND_SECRET` for inbound-email verification.
+Short version for local Stripe: put `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` and the `whsec_…` from `stripe listen` (as `STRIPE_WEBHOOK_SECRET`) in `.env.local`, enable Connect in the Stripe dashboard, run `npm run db:reset && npm run seed:demo`, then `npm run dev:all:stripe`. Without Stripe keys the app uses a built-in fake checkout (never in production).
 
 ## Testing
 
