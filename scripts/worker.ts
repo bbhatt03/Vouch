@@ -20,5 +20,5 @@ async function tick(): Promise<void> {
   }
 }
 
-await tick();
+void tick();
 setInterval(() => void tick(), INTERVAL_MS);
