@@ -22,6 +22,9 @@ Vouch runs on the same services locally and in production; only the environment 
    brew install stripe/stripe-cli/stripe
    ```
 
+### Fastest path
+Run `npm run setup` — it does A2–A5 for you (you only click "Allow" for the Stripe CLI and paste your test secret key once).
+
 ### A2. Install and start local Supabase
 ```bash
 cd /Users/bhrugub/Vouch
@@ -51,7 +54,7 @@ Local Supabase gives you:
 ### A4. Get the local webhook secret
 ```bash
 stripe login
-stripe listen --forward-to localhost:3000/api/stripe/webhook
+stripe listen --events checkout.session.completed,account.updated --forward-to localhost:3000/api/stripe/webhook
 ```
 Copy the printed `whsec_…` into `.env.local` `STRIPE_WEBHOOK_SECRET`, then press Ctrl+C. (This secret stays the same on this machine.)
 
@@ -83,7 +86,8 @@ Open http://localhost:3000.
 npm run typecheck && npm run lint
 npm test                                        # unit + integration (needs local Supabase)
 npm run test:e2e                                # browser tests (fake checkout)
-E2E_PAYMENTS=stripe npm run test:e2e -- stripe-checkout   # real Stripe test checkout; needs `stripe listen` running
+scripts/stripe-listen.sh 3100 &                           # forward webhooks to the test server
+E2E_PAYMENTS=stripe npm run test:e2e -- stripe-checkout   # real Stripe test checkout
 ```
 
 ---

@@ -23,7 +23,7 @@
     "db:link": "supabase link",
     "db:push": "supabase db push --include-seed",
     "worker": "tsx scripts/worker.ts",
-    "stripe:listen": "stripe listen --forward-to localhost:3000/api/stripe/webhook",
+    "stripe:listen": "scripts/stripe-listen.sh",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "dev:all": "concurrently -n web,worker -c blue,magenta \"npm run dev\" \"npm run worker\"",
     "dev:all:stripe": "concurrently -n web,worker,stripe -c blue,magenta,green \"npm run dev\" \"npm run worker\" \"npm run stripe:listen\""

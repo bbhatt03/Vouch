@@ -12,15 +12,19 @@ test('pays a general review through Stripe Checkout (test mode)', async ({ page 
   await page.getByLabel('General Feedback').check();
   await page.getByRole('button', { name: 'Continue to payment' }).click();
   await page.waitForURL(/checkout\.stripe\.com/, { timeout: 60_000 });
-  const email = page.getByLabel('Email');
-  if (await email.isVisible().catch(() => false)) await email.fill(`stripe.${Date.now()}@example.com`);
-  await page.getByLabel('Card number').fill('4242 4242 4242 4242');
-  await page.getByLabel('Expiration').fill('12/34');
-  await page.getByLabel('CVC').fill('123');
-  const zip = page.getByLabel('ZIP');
+  // Selectors verified against the live Stripe Checkout page (payment methods are an accordion).
+  await page.locator('#email').fill(`stripe.${Date.now()}@example.com`);
+  const cardNumber = page.locator('#cardNumber');
+  if (!(await cardNumber.isVisible().catch(() => false))) await page.getByTestId('card-accordion-item').click();
+  await cardNumber.fill('4242 4242 4242 4242');
+  await page.locator('#cardExpiry').fill('12 / 34');
+  await page.locator('#cardCvc').fill('123');
+  await page.locator('#billingName').fill('Jordan Rivera');
+  const zip = page.locator('#billingPostalCode');
   if (await zip.isVisible().catch(() => false)) await zip.fill('10001');
-  const name = page.getByLabel('Cardholder name');
-  if (await name.isVisible().catch(() => false)) await name.fill('Jordan Rivera');
+  // Opting out of "Save with Link" avoids its extra phone-number requirement.
+  const link = page.locator('#enableStripePass').first();
+  if (await link.isChecked().catch(() => false)) await link.uncheck({ force: true });
   await page.getByTestId('hosted-payment-submit-button').click();
   await page.waitForURL(/\/applicant\/reviews\/[0-9a-f-]{36}/, { timeout: 90_000 });
   await expect(async () => {
