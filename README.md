@@ -160,3 +160,36 @@ Sign up with a real email and confirm it, verify a `.edu`, become a reviewer wit
 - Inbound-email verification ("I'll send an email") needs an inbound email provider and adapter before production. The "Email me a code" method works everywhere.
 - Payouts use Stripe Accounts v1. Migrating to Accounts v2 is a future task.
 - No same-school reviewer matching, admin console or reviewer ratings yet.
+
+## Future considerations (founder analysis, October 2026)
+
+The full analysis is in [`founder/`](founder/). Start with [`summary.md`](founder/summary.md), then [`one-pager.md`](founder/one-pager.md) and [`business-plan.md`](founder/business-plan.md). The buyer panels are **simulated people** and every volume and cost figure is an **estimate**: use them to find problems, not as a forecast. Confirm the big calls with real students before spending.
+
+### Verdict: Not yet
+Computed by the plan tool, not written by hand. Three of four checks pass:
+- ✓ Each order makes money: $1.52 left on a $19 order (8%).
+- ✗ Year 1: a $70 operating loss (estimate).
+- ✓ Break-even is about 1 order a day, against an estimated capacity of 3.
+- ✓ 34% of simulated buyers buy (the bar is 25%).
+
+### What each step found
+- **Board** ([board.md](founder/board.md)): 3 "fund if", 0 pass, average 5/10. The shared top risk is reviewer supply: getting enough reviewers per company and keeping them active.
+- **Competitors** ([competitors.md](founder/competitors.md)): human resume reviews cost $33 to $490 (median $129), and many students use free options. Nobody sells a cheap review from a verified insider at your target company; that is the gap. Biggest threat: Prepfully (async reviews, large coach network).
+- **Applicant panel** ([results](founder/applicants/panel/results.md)): 34% buy. Recent grads (50%), upperclassmen (45%) and "pays for an edge" students (75%) buy. Free-only and AI-first students never buy. Top reasons to pass: "a review isn't a referral", free alternatives (ChatGPT, career center, Reddit), and 48 hours being too slow.
+- **Reviewer panel** ([results](founder/reviewers/panel/results.md)): 24% sign up, 39% among students back from internships, 0 to 15% among alumni. The main blocker is not pay: it is fear of using a work email for a paid side gig and not knowing whether the employer allows it.
+- **Pricing and offer** ([pricing.md](founder/pricing.md), [offer.md](founder/offer.md)): recommended applicant price $19 (from $15) and reviewer pay $14 (from $12), packaged as "The Insider Read" with a quality guarantee (a weak review is redone or refunded). Re-tested on the same 20 personas per side, it did not change anyone's mind: it held buyers at the higher price, but the blockers are about who you sell to, not the wording.
+- **CFO** ([cfo.md](founder/cfo.md), [sources](founder/cfo-sources.md)): Stripe Connect fees ($2 per active reviewer per month plus a payout fee) eat much of the margin. Cash needed before it pays for itself: about $1,192 (estimate). Reviewer pay at $12, a 5% guarantee-claim rate and monthly payouts together would turn year 1 positive by about $836.
+- **Marketing, brand, ops, launch** ([marketing.md](founder/marketing.md), [brand.md](founder/brand.md), [ops.md](founder/ops.md), [launch.md](founder/launch.md)): organic campus channels first (the most you can pay to win a buyer is about $1.67), a reviewer-recruiting playbook, a manual redo/refund process, and a dated launch plan.
+
+### Decisions to make
+1. **Check the name.** A student career-introductions product called "Vouch" (getvouch.xyz) was listed in February 2026, and search results show existing VOUCH trademark records that could not be confirmed. Run a USPTO search and get a lawyer's view before spending on branding. Fallback name: "Insider Read".
+2. **Prices.** The app still charges $15 and pays $12. Do not switch to $19 / $14 until the pilot tests $15 against $19 with real buyers ($19 wins unless it converts at under 55% of the $15 rate).
+3. **Reviewer verification.** Requiring a current work email is the biggest supply blocker. Consider also accepting an offer letter or intern badge, checked by hand. This is a product change to build and validate.
+4. **Who to sell to.** Target upperclassmen, recent grads and deadline-driven students; lead with speed (24-hour Express). Do not spend on free-only or AI-first students.
+5. **Referrals.** Many applicants want a guaranteed referral or interview. Vouch must never promise one or sell one; keep saying "a better shot at a referral" and keep connecting optional.
+
+### Next steps
+- **This week:** message 30 students back from internships at one campus about becoming reviewers (supply first), and run the USPTO check on "Vouch".
+- **First real-world test** (paid pilot at one campus, November 9 to 22, 2026): succeeds if there are at least 12 paid orders at $19 from 150 or more unique checkout visitors (8%+ conversion), at least 10 reviewers with payouts enabled across at least 8 companies, every order delivered in 48 hours or refunded automatically, and fewer than 2 quality claims per 10 orders.
+- **Build before the offer goes live:** the quality-claim (redo or refund) flow, a one-page employer-policy checklist and HR note for reviewers, and the new prices in `src/lib/pricing.ts` if the pilot supports them.
+- **Later:** same-school reviewer matching, reviewer ratings, an admin console, sample reviews, and migrating payouts to Stripe Accounts v2.
