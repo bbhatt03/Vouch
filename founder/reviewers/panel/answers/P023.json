@@ -1,0 +1,13 @@
+{
+  "id": "P023",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'd have to check the company handbook before touching this, because reviewing student resumes for my own company and getting paid for it looks like exactly the kind of conflict my employer would care about. Even if it's allowed, $12 for 15 minutes isn't worth the hassle and the worry that it could look bad.",
+  "objection": "Whether my employer allows this at all, and whether a Stripe payout tied to my work email could come back on me later.",
+  "would_change_my_mind": "Written confirmation from HR or my company's policy that outside paid reviews are explicitly allowed.",
+  "price_too_cheap": 5,
+  "price_cheap": 15,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

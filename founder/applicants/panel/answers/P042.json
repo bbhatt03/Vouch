@@ -1,0 +1,13 @@
+{
+  "id": "P042",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "The idea of a real alum reading my resume is appealing, but my deadlines are usually tomorrow and 48 hours is too slow for that. I also get free help from the career center and Reddit, so I would have to be convinced this is better than what I already have before paying.",
+  "objection": "48 hours is too slow for the applications I'm working on right now, and I don't know if the alum's feedback will be better than the free stuff I already use.",
+  "would_change_my_mind": "A same-day or 24-hour turnaround at the base price, or a sample review showing that the feedback is specific enough to be worth $15.",
+  "price_too_cheap": 4,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 30
+}

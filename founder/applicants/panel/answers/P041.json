@@ -1,0 +1,13 @@
+{
+  "id": "P041",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "I'm recruiting for full-time and Reddit and the career center only tell me generic things. Someone who works at the company I'm applying to could tell me what they actually look for, and I've paid for an edge before when it was specific.",
+  "objection": "Whether the reviewer is actually good and not just someone who wants to recruit me. If the 'connect' part feels like a sales funnel, I'll stop trusting the feedback.",
+  "would_change_my_mind": "Seeing a sample review from a real reviewer at a company I care about, so I can judge the quality before paying $15.",
+  "price_too_cheap": 5,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 35
+}

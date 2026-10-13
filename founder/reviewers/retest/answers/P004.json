@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Reviewing resumes for students from the company I work at feels like it sits right on the edge of what my handbook allows, and I don't want to find that out after I've already signed up. Fifteen minutes for $14 is not worth that risk to me.",
+  "objection": "My outside-work policy is the thing that worries me most. I can't tell from the checklist whether it counts as outside work for my employer, and a complaint from a student I reviewed could land on me.",
+  "would_change_my_mind": "Written confirmation from HR or my manager that this kind of paid review is allowed under our policy.",
+  "price_too_cheap": 6,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

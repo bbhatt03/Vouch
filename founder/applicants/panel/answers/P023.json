@@ -1,0 +1,13 @@
+{
+  "id": "P023",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "48 hours is too slow, my deadline is tomorrow. I already get free help from the career center, Reddit and friends, and I don't pay for career help.",
+  "objection": "If it takes 48 hours, it's useless for the application I'm sending tomorrow, and I'd be paying $15 to wait.",
+  "would_change_my_mind": "A same-day or few-hours turnaround for a price I can afford, or a reviewer answer that arrives before my deadline.",
+  "price_too_cheap": 3,
+  "price_cheap": 6,
+  "price_expensive": 10,
+  "price_too_expensive": 20
+}

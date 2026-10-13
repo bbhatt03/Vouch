@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Reviewing students for pay sounds fine and I do like helping people get in, but tying my work email to a side gig makes me nervous about my employer's rules and what happens if my firm finds out. I would need to see that it is clearly allowed before I touched it.",
+  "objection": "My work email is the thing I would be risking. Even with a one-way hash, I would be wondering whether my company permits outside paid work like this.",
+  "would_change_my_mind": "A clear written statement that my employer allows this kind of paid side work, or a way to verify without my work email at all.",
+  "price_too_cheap": 5,
+  "price_cheap": 15,
+  "price_expensive": 40,
+  "price_too_expensive": 100
+}

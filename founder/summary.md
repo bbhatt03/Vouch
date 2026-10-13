@@ -1,0 +1,17 @@
+# Summary
+
+**Verdict (computed by compile.py): Not yet.** One check fails: year 1 makes an operating loss of $70. What has to change: the money each order leaves. At $1.52 per $19 order, the business only works if per-order costs fall. Three changes, each run through the CFO tool, would turn year 1 positive on their own: reviewer pay held at $12 if the pay test allows it (+$552), a 5% quality-claim rate instead of 10% (+$162), or staying on Supabase's free tier until volume justifies Pro (+$230). Reviewer pay at $12, 5% claims and monthly payouts together reach +$836. Which skill changes it: `/founder-pricing` (reviewer pay test), `/founder-ops` (claims and payouts), then `/founder-cfo` re-run with the November test's real numbers.
+
+**What it is.** Vouch is a built (not launched) web app where US college students and recent grads pay $19 for a resume review, within 48 hours, by a student or alum verified by work email at the company they are applying to. Reviewers are paid $14 per review.
+
+**The three numbers.** Profit margin at plan: 3% ($1.52 contribution per order). Break-even: 0.99 orders a day (the tool shows 1), about 30 a month. Year 1: operating loss of $70 on $5,877 of revenue; -$1,132 after $1,062 of startup spend. All volumes are estimates (`cfo-sources.md`).
+
+**Panel and board.** The buy-rate check uses the **applicant panel**, copied to `panel/` because applicants are the paying side: 17 of 50 simulated buyers buy (34%), led by recent grads (50%), upperclassmen (45%) and buyers who pay for an edge (75%); free-only and AI-first students bought at 0%. A re-test of the improved offer at $19 held 3 of 20, the same as the old pitch at $15 on the same personas. The **reviewer panel** (supply side, kept separate in `reviewers/`) signed up at 24% (12 of 50), 39% among students back from internships, and most who passed named employer permission or work-email exposure (33 of 38 per `offer.md`); its re-test fell to 2 of 20. The board (3 fund-if, average 5.0/10) and both panels agree: supply and employer attitude are the first risk, and "a review is not a referral" caps demand. Where they differ: the board saw a thin take; the panel says the price can rise to $19 without losing buyers. Neither covered Stripe Connect's own fees, which the CFO added and which cut the margin from the $2.61 in `offer.md` to $1.52.
+
+**Biggest risk and the response.** Reviewer supply: a buyer whose company has no reviewer is refunded and gone, and employer worry blocks most reviewers. Response: recruit returning interns first, give every reviewer the employer-policy checklist, list only companies with an active reviewer, and test a verification path that does not need a current work email if supply falls short.
+
+**What the founder needs.** About $1,192 in cash before it pays for itself (the $1,062 startup spend, mostly an estimated $500 legal review, plus early monthly losses). The launch budget is an open question. The first step is the November 9 to 22 paid pilot, with this success line: at least 12 paid orders at $19 from at least 150 checkout-page visitors (8%+), 10+ reviewers verified across 8+ companies, every order on time or refunded, fewer than 2 claims per 10 orders.
+
+**This week:** message 30 students back from internships at your campus about reviewing (supply first), and run the USPTO check on "Vouch".
+
+The panel is simulated buyers and the numbers are projections; real customers and real quotes confirm them. Not financial, legal or tax advice.

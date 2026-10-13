@@ -1,0 +1,13 @@
+{
+  "id": "P047",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "I earn well and my free time is already scarce, and $12 for a 15-minute review plus the setup and speaking feedback out loud doesn't feel worth it to me. I'd only consider it if the pay were clearly worth my time.",
+  "objection": "Will there actually be enough resumes for me to review? If I sign up and only get a trickle of them, I've wasted the setup time and I'm left with nothing.",
+  "would_change_my_mind": "Proof there is a steady flow of resumes from students targeting my company, plus pay that clearly beats my time.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 90
+}

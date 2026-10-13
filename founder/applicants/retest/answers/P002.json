@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "I'm hunting for someone inside who will refer me, and this says plainly it is not a referral. Reddit and the career center give me resume feedback for free, so $19 for a stranger's comments doesn't solve my problem.",
+  "objection": "Paying $19 for resume comments when I can get them free, and still no referral at the end of it.",
+  "would_change_my_mind": "A reviewer at the exact team I'm applying to who offers a real intro to the hiring manager, not just a connect request.",
+  "price_too_cheap": 5,
+  "price_cheap": 9,
+  "price_expensive": 14,
+  "price_too_expensive": 16
+}

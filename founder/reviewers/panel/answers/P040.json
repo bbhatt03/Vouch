@@ -1,0 +1,13 @@
+{
+  "id": "P040",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "values",
+  "reason": "I already mentor students for free and I like that format, and $12 a review is decent money for 15 minutes. But my company has a code of conduct about outside work, and reviewing resumes for people targeting my own firm feels like it could cross a line I'd have to explain to HR.",
+  "objection": "Whether my company's outside-work policy allows this at all, and whether I'd end up feeling pressured to refer strangers into my firm.",
+  "would_change_my_mind": "Written confirmation from my company that reviewing student resumes for pay is allowed under its outside-work policy.",
+  "price_too_cheap": 5,
+  "price_cheap": 20,
+  "price_expensive": 40,
+  "price_too_expensive": 80
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "I'm not sure a $19 resume review gets me what I actually need, which is someone at the company who will refer me. It sounds useful but it's feedback, and I'd rather spend my time and money on the people who can get me in the door.",
+  "objection": "A review isn't a referral, and the referral is what I need. If the reviewer can't help me get in, I've paid for pinned comments I could get from my friend who interned last summer for free.",
+  "would_change_my_mind": "A reviewer at my target firm willing to connect with me before I apply, or a clear track record that reviews from this service led to interviews.",
+  "price_too_cheap": 4,
+  "price_cheap": 9,
+  "price_expensive": 24,
+  "price_too_expensive": 35
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "values",
+  "reason": "I already review junior people's resumes for free because I like helping, and I'm not sure getting paid $12 for it would feel the same. $12 for 15 minutes is nice but not something I need when I earn what I earn.",
+  "objection": "Is this allowed by my employer? I don't want to find out later that reviewing for pay with my company email breaks a policy or creates a conflict.",
+  "would_change_my_mind": "A clear written answer from my employer's policy that paid outside work like this is allowed, plus a higher rate that makes it feel worth the time.",
+  "price_too_cheap": 4,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 60
+}

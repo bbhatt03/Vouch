@@ -1,0 +1,13 @@
+{
+  "id": "P047",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "I like the idea of a real person at the company looking at my resume, but I'm usually fixing it the night before a deadline. A 48-hour turnaround means it's useless for the roles I actually need help with, and I'd rather pay for Express than wait and hope.",
+  "objection": "Whether a 48-hour delivery window can ever fit my deadlines, and whether a $15 review from a stranger is really better than free resume tools.",
+  "would_change_my_mind": "A same-day or 24-hour option at $15 that I can order for a role closing tomorrow.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

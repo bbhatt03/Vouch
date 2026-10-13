@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already run my resume through ChatGPT and an AI checker and they're free. Paying $19 for a stranger at a company I might not even be targeting feels like a guess, and I've applied to over 50 roles with no callbacks, so I'm not sure a review fixes what's wrong.",
+  "objection": "There might be nobody at the company I'm targeting, so I'd be paying $19 for feedback from someone who doesn't know the role.",
+  "would_change_my_mind": "Seeing a real sample of the pinned comments and spoken feedback for a company I'm actually targeting, before I pay.",
+  "price_too_cheap": 4,
+  "price_cheap": 9,
+  "price_expensive": 19,
+  "price_too_expensive": 25
+}

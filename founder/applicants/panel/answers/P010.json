@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I have no money and I'd be paying $15 to a stranger on the promise they work at the company I want. The verified work email helps, but I still can't tell if they're any good or if they'll give me something useful in 48 hours.",
+  "objection": "How do I know the reviewer actually works there and is any good?",
+  "would_change_my_mind": "Being able to see the reviewer's background and a sample review from someone at my target company, so I know what I'd get before I pay.",
+  "price_too_cheap": 4,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 25
+}

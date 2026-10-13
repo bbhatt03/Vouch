@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "I'm already paying for Reddit and the career center, which are free, and my food delivery already takes $40 a month out of a $10,000 year. Nineteen dollars for one resume read from a stranger at a company I might not even get into is hard to justify when I'm still cold-DMing people who never answer.",
+  "objection": "Paying for feedback doesn't get me a referral or an interview, and I don't know whether the reviewer actually knows how that company hires for my role.",
+  "would_change_my_mind": "Seeing a sample review from a verified employee at a company I'm actually targeting, with real pinned comments, and a clear way to get my money back if it's generic.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 12,
+  "price_too_expensive": 15
+}

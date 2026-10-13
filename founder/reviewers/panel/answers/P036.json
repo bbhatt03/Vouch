@@ -1,0 +1,13 @@
+{
+  "id": "P036",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'd be reviewing students for the company I work for, and I'd have to check the handbook and probably ask HR before touching anything that looks like outside work or recruiting. $12 a review isn't worth that risk to me when I already earn well.",
+  "objection": "Whether my employer allows this at all, and whether a site that wants my work email and my name on feedback is safe to do that with.",
+  "would_change_my_mind": "Written confirmation from my company that outside review work like this is allowed, plus a clear statement that my employer never sees my alias or my feedback.",
+  "price_too_cheap": 5,
+  "price_cheap": 15,
+  "price_expensive": 35,
+  "price_too_expensive": 75
+}

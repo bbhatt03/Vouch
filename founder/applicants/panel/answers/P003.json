@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "I'm not short on resume feedback, I'm short on people who will actually answer me. A $15 review from someone at the company doesn't get me a referral, and the referral is what I need, so I'd rather keep that $15 for coffee with an alum.",
+  "objection": "Paying for a review that might sit there while the reviewer never replies to the referral ask, and nothing guarantees the connection I actually want.",
+  "would_change_my_mind": "A guarantee that the reviewer will refer or at least reply to a cold message from me, or a clear rule that a review leads to a real introduction.",
+  "price_too_cheap": 4,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 30
+}

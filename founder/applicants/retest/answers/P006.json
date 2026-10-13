@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "ChatGPT already reviews my resume for free and the career center has a free appointment if I can wait two weeks. Paying $19 to a stranger for a read I can get elsewhere for nothing does not feel like a need right now.",
+  "objection": "I cannot tell whether a reviewer who is not on my hiring team actually knows what my target company wants, or whether the comments would be better than what ChatGPT gives me.",
+  "would_change_my_mind": "A free or much cheaper sample review from a reviewer at my target company, so I could see the quality before paying.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 12,
+  "price_too_expensive": 15
+}

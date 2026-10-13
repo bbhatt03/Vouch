@@ -1,0 +1,13 @@
+{
+  "id": "P024",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already run my resume through ChatGPT and an AI checker for free and trust those more than a stranger's opinion. I would only pay if I could see that a real reviewer at my target company exists before I spend the $15.",
+  "objection": "There might be nobody at the company I'm targeting, so I'd be paying $15 for feedback from someone who isn't actually there.",
+  "would_change_my_mind": "A sample review from a verified reviewer at the company I'm targeting, shown before I pay.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 30
+}

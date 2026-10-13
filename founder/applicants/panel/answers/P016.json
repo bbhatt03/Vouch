@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "A review of my resume is nice, but it isn't a referral, and the referral is what I actually need to get past the applicant pile. I also don't pay for career help when the career center and Reddit are free.",
+  "objection": "Fifteen dollars for a review from one person at one company, with no guarantee they'll refer me, feels like paying for feedback I could get from my career center for free after a two-week wait.",
+  "would_change_my_mind": "If a verified alum at my target company would actually refer me when the review goes well, not just maybe ask to connect.",
+  "price_too_cheap": 5,
+  "price_cheap": 10,
+  "price_expensive": 20,
+  "price_too_expensive": 25
+}

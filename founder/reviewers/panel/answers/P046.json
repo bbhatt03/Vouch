@@ -1,0 +1,13 @@
+{
+  "id": "P046",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "I'm at a job that pays about $107k, so $12 for 15 minutes of work is less than I'd earn for my own time, and I protect my free time too much to spend evenings reviewing strangers' resumes for pocket money. Speaking feedback out loud for a stranger's resume also feels awkward to me.",
+  "objection": "Fifteen minutes of spoken feedback for $12 is not worth the time I'd lose from my evenings, and I'd feel weird talking to a recording for that.",
+  "would_change_my_mind": "A much higher per-review rate that makes it clearly worth my time, or the option to type feedback instead of speaking it.",
+  "price_too_cheap": 6,
+  "price_cheap": 12,
+  "price_expensive": 40,
+  "price_too_expensive": 100
+}

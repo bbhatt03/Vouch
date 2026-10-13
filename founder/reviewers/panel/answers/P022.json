@@ -1,0 +1,13 @@
+{
+  "id": "P022",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "values",
+  "reason": "The money is decent, but my company's code of conduct says something about outside work and I would not want to find out the hard way that reviewing students through my work email broke it. I would have to check with HR before even trying it.",
+  "objection": "Whether my employer would see this as outside work that I am not allowed to do, and whether putting my work email into it could get me in trouble even if the email is only stored as a hash.",
+  "would_change_my_mind": "Written confirmation from my company's HR or compliance team that reviewing student resumes this way is allowed.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 25,
+  "price_too_expensive": 50
+}

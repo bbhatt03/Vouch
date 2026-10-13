@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "Referrals are the thing that actually gets me interviews, and $15 is less than I spend on delivery in a week. If the reviewer really works at the company I'm going after, that's worth paying for once.",
+  "objection": "There might be nobody at the company I'm targeting, and then I've paid $15 for a review from someone who doesn't help me get in.",
+  "would_change_my_mind": "Being able to see that a verified reviewer works at my exact target company before I pay.",
+  "price_too_cheap": 5,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 35
+}

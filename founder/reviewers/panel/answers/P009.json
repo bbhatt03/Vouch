@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": true,
+  "purchases_first_month": 2,
+  "reason_code": "price",
+  "reason": "I already do gig work for extra cash, and $12 for a 15-minute review is decent money if the reviews really come in. I would try it for a few evenings to see if the pay holds up.",
+  "objection": "Speaking my feedback out loud feels awkward, and I am not sure how much I want to review resumes for the company I work at. The 30-minute evening window also may not fill up with claimable resumes.",
+  "would_change_my_mind": "Proof that there are enough student resumes for my roles each week, so I am not sitting on an empty queue.",
+  "price_too_cheap": 5,
+  "price_cheap": 8,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

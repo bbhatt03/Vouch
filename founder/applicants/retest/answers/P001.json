@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "$19 is almost half of what I earn in a year's worth of spare money, and Reddit and the career center already give me resume feedback for free. I can't see paying that for three comments from someone I've never met.",
+  "objection": "I can't tell if a stranger at the company is actually better than what I'd get from r/resumes or the career center, and $19 is too much to find out.",
+  "would_change_my_mind": "A free first review, or a clear before-and-after example from a real student that shows the comments are specific to the company I'm applying to.",
+  "price_too_cheap": 5,
+  "price_cheap": 8,
+  "price_expensive": 12,
+  "price_too_expensive": 19
+}

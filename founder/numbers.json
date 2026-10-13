@@ -1,0 +1,28 @@
+{
+  "business": "Vouch (The Insider Read: $19 resume review by a verified insider; sources in cfo-sources.md)",
+  "unit": "order",
+  "price": 19.00,
+  "variable": [
+    {"label": "Reviewer payout (pricing.md)", "cost": 14.00},
+    {"label": "Stripe card fee, 2.9% + $0.30 (published)", "cost": 0.85},
+    {"label": "Stripe Connect payout fee, 0.25% + $0.25 on $14, one payout per review (published; estimate of payout count)", "cost": 0.29},
+    {"label": "Stripe Connect $2 per active reviewer per month / 2.5 reviews each (estimate)", "cost": 0.80},
+    {"label": "Quality guarantee reserve, 10% claims (offer.md estimate)", "cost": 1.50},
+    {"label": "Speed refunds, 5% misses x $0.85 (offer.md estimate)", "cost": 0.04}
+  ],
+  "fixed_monthly": [
+    {"label": "Vercel Pro (published)", "cost": 20},
+    {"label": "Supabase Pro (published; free tier possible at first)", "cost": 25},
+    {"label": "Resend free tier (published)", "cost": 0}
+  ],
+  "startup": [
+    {"label": "Domain, 1 year (about $12, estimate)", "cost": 12},
+    {"label": "Terms + Privacy: drafted by founder, then reviewed by a lawyer or clinic (estimate, no quote)", "cost": 500},
+    {"label": "Launch marketing: flyers, small paid-social test, reviewer recruiting (estimate)", "cost": 250},
+    {"label": "Launch bonus: Revision Check on first 150 orders x about $2 (pricing.md estimate)", "cost": 300}
+  ],
+  "days_per_month": 30,
+  "capacity_per_day": 3.0,
+  "plan_per_day": 1.56,
+  "ramp_per_day": [0.47, 0.78, 0.94, 0.78, 0.31, 0.31, 0.47, 1.25, 1.56, 1.56, 0.94, 0.94]
+}

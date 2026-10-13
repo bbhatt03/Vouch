@@ -1,0 +1,13 @@
+{
+  "id": "P033",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already run my resume through ChatGPT and an AI checker and it's free, so paying $15 for a random person's opinion needs a reason. I don't know who this reviewer is or whether they're any good, and I can't check before I hand over my money.",
+  "objection": "How do I know the reviewer actually works there and is any good?",
+  "would_change_my_mind": "Seeing the reviewer's verified profile, role and a sample of their past feedback before I pay, so I can judge them myself.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 30
+}

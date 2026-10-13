@@ -1,0 +1,13 @@
+{
+  "id": "P035",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'm not paying $15 for a review when what I need is a referral. The page says a reviewer can ask to connect, but only if they think I'm strong, and I can't tell how often that happens.",
+  "objection": "A review isn't a referral, and the referral is what I need.",
+  "would_change_my_mind": "A clear promise that a reviewer at the company I'm targeting will ask to connect with me, or a track record showing how often that happens.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 25
+}

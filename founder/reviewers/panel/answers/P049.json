@@ -1,0 +1,13 @@
+{
+  "id": "P049",
+  "buys": true,
+  "purchases_first_month": 2,
+  "reason_code": "need",
+  "reason": "I already spend time answering juniors' messages for free, so getting paid for something I half do anyway is an easy yes. $12,000 a year is tight, so the extra money matters, but I would only do a couple of reviews to see if there are enough resumes.",
+  "objection": "Will there actually be enough resumes for me to review? If a few weeks go by with nothing to claim, the whole thing is a waste of a Saturday setup.",
+  "would_change_my_mind": "Seeing a real count of resumes waiting for my company, or a guarantee that I get a minimum number of reviews a month.",
+  "price_too_cheap": 4,
+  "price_cheap": 15,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "$15 is a lot when Reddit and the career center are free. I'd rather spend an hour on r/resumes and ask the career center for a free review than pay $15 to a stranger who may not even be at the company I want.",
+  "objection": "Whether a reviewer really works where they say, and whether one person's pinned comments are worth more than the free feedback I can already get.",
+  "would_change_my_mind": "A free trial or a money-back guarantee I can see before paying, or proof that the reviewer actually got hired through this kind of review.",
+  "price_too_cheap": 4,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 30
+}

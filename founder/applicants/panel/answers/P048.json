@@ -1,0 +1,13 @@
+{
+  "id": "P048",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I only use free stuff: the career center, Reddit and friends. Paying $15 for a resume review feels like something I should be able to get for nothing, and I already have people who can look at it.",
+  "objection": "48 hours is too slow. My deadline is tomorrow, so by the time a review comes back the application window is gone.",
+  "would_change_my_mind": "A review delivered in a day or less, or a free trial or a free first review from a reviewer at a company I'm targeting.",
+  "price_too_cheap": 3,
+  "price_cheap": 7,
+  "price_expensive": 20,
+  "price_too_expensive": 30
+}

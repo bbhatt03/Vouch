@@ -1,0 +1,5 @@
+Vouch, The Insider Read: a student or alum with a verified work email at the company you're applying to reviews your resume within 48 hours, for $19.
+You get at least 3 pinned comments on your resume plus their spoken feedback written out as text, about what they would change for that company and role. Your name, email, phone and links are blacked out in your browser and only the blacked-out copy is uploaded.
+Through November 30, 2026 (or the first 150 orders), a revision check is included: send your updated resume and the same reviewer looks again. After that it is +$5. Deadline close? 24-hour Express is +$10.
+If it's late, you're refunded automatically. If the review has fewer than 3 comments specific to your resume or nothing about your target company, tell us within 3 days and a different reviewer redoes it free, or you get your money back.
+This is feedback, not a referral: no one can promise you a referral or an interview, and referrals are never sold. A reviewer may ask to connect; names are shared only if you accept.

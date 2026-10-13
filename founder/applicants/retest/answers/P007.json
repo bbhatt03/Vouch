@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "I already run my resume through ChatGPT and an AI checker and get the feedback in minutes for free. A $19 review from someone at a company is nice, but what I actually need is a referral to get past the application black hole, and this explicitly isn't that.",
+  "objection": "It's feedback, not a referral. At $5,000 a year I can't spend $19 on something that might be a nicer version of what my AI checker already tells me, and nobody can promise it helps me get an interview.",
+  "would_change_my_mind": "If the reviewer could actually introduce me to a recruiter or hiring manager for the role I'm applying to, I'd pay for that in a heartbeat.",
+  "price_too_cheap": 3,
+  "price_cheap": 6,
+  "price_expensive": 10,
+  "price_too_expensive": 15
+}

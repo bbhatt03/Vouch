@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I like the idea of helping students, but I'd have to hand over my work email and check a policy that could put my job at risk, and $14 a review isn't worth that to me.",
+  "objection": "Verifying my work email and then reading a policy checklist that I can't fully trust to match my employer's rules feels like more risk than the pay justifies.",
+  "would_change_my_mind": "Clear written confirmation that my employer's policy allows outside paid work like this, plus a higher per-review rate.",
+  "price_too_cheap": 5,
+  "price_cheap": 15,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

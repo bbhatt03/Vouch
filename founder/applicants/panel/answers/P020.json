@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'm broke and I only use free stuff. Paying $15 to a stranger for a resume review feels like a gamble when my friend who interned last summer can look at it for nothing. Even if it's real, I'd need to believe there's an actual person at the company I'm targeting.",
+  "objection": "Whether there will actually be someone at the company I'm targeting. If the reviewer isn't at the company I want, the $15 is wasted.",
+  "would_change_my_mind": "A free trial or a refund-if-no-match guarantee tied to my target company, or a sample review I can read before paying.",
+  "price_too_cheap": 3,
+  "price_cheap": 5,
+  "price_expensive": 12,
+  "price_too_expensive": 20
+}

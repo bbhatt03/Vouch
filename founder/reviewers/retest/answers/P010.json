@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already review resumes for juniors for free, so $14 for 15 minutes doesn't move me. The real problem is that I'd be putting my work email into a paid side gig without knowing whether my employer allows it.",
+  "objection": "Is this allowed by my employer? Handing over my work email to a company I don't know, even with a hash, makes me nervous about getting in trouble at my job.",
+  "would_change_my_mind": "A written answer from my manager or HR that paid outside reviews are allowed under my policy, plus a higher rate that makes the time clearly worth it.",
+  "price_too_cheap": 5,
+  "price_cheap": 14,
+  "price_expensive": 30,
+  "price_too_expensive": 75
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "My work email is the one thing I don't want tied to a side gig. Even if they only store a hash, I'd have to trust that my firm's rules on outside work wouldn't become a problem. The money is fine, but I make enough that $12 for a 15-minute review doesn't pull me in.",
+  "objection": "Whether my firm allows outside work and whether anyone could ever connect my work email to this account, even through the hash.",
+  "would_change_my_mind": "A written confirmation that my employer can't see or link my email to Vouch, plus a clear answer that my firm's outside-work policy allows it.",
+  "price_too_cheap": 4,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 100
+}

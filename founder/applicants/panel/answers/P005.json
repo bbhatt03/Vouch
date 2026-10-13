@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "I like the idea of a real person at the company looking at my resume, but my deadlines are usually a day or two away when I actually start worrying about it. A 48-hour wait is too slow for that, and I can't pay $15 for something that might show up after I've already submitted.",
+  "objection": "If I need it by tomorrow, 48 hours is useless, and I don't know how fast reviewers actually reply in practice.",
+  "would_change_my_mind": "A guaranteed same-day or 24-hour turnaround at $15, or a free sample review from an alum at the company I'm targeting.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 30
+}

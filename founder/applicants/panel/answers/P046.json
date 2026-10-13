@@ -1,0 +1,13 @@
+{
+  "id": "P046",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "I'm recruiting for full-time and a second pair of eyes from someone who works at the company I want is exactly the edge I keep paying for. Fifteen dollars is less than one prep session, so I'd try it once before a deadline.",
+  "objection": "48 hours is too slow when my deadline is tomorrow, and I don't know if the reviewer is actually good or just someone who signed up.",
+  "would_change_my_mind": "A 24-hour option at a price I can afford, or proof the reviewers are real employees who actually reviewed resumes before.",
+  "price_too_cheap": 5,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

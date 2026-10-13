@@ -1,0 +1,13 @@
+{
+  "id": "P029",
+  "buys": true,
+  "purchases_first_month": 2,
+  "reason_code": "need",
+  "reason": "I have applied to over 50 roles and my resume still isn't getting callbacks, so a real person at the company I want reading it is the thing I actually lack. $15 is less than one bad night of guessing, and 48 hours fits my deadlines.",
+  "objection": "I'm not sure anyone at the company I'm targeting will actually be the one who reviews it, or whether a stranger's notes will be specific enough to help.",
+  "would_change_my_mind": "A sample review from a real reviewer at a company I'm targeting, showing the pinned comments and what the feedback sounds like.",
+  "price_too_cheap": 4,
+  "price_cheap": 8,
+  "price_expensive": 22,
+  "price_too_expensive": 35
+}

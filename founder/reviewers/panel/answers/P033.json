@@ -1,0 +1,13 @@
+{
+  "id": "P033",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I like the idea of getting paid for something I could help with, but I'm not going to risk my job over $12 a review. My time is already tight and I'd have to give up evenings to do it.",
+  "objection": "Whether my employer actually allows me to review student resumes for money, and whether doing it could create a conflict of interest or a compliance problem I'd only find out about later.",
+  "would_change_my_mind": "A clear written confirmation from my company's policy or HR that outside paid reviews like this are allowed.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

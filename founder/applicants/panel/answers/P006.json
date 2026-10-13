@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already get free help from my career center and Reddit, and ChatGPT reviews my resume in a minute. Paying a stranger $15 for a resume review feels like something I'd only do if the career center wait became a real problem.",
+  "objection": "Whether a stranger with a work email actually reads my resume carefully or just skims it for $15 and leaves a few comments.",
+  "would_change_my_mind": "A free first review, or a real sample of a reviewer's comments on a resume like mine before I pay anything.",
+  "price_too_cheap": 5,
+  "price_cheap": 10,
+  "price_expensive": 20,
+  "price_too_expensive": 30
+}

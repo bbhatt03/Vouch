@@ -1,0 +1,90 @@
+{
+ "n": 50,
+ "seed": 22,
+ "customer": {
+  "business": "Vouch (reviewer side): get paid to review student resumes",
+  "target": "College students back from internships and early-career alumni at tech, finance and consulting firms who have a company email",
+  "where": "US, online",
+  "age": [
+   20,
+   32
+  ],
+  "segments": [
+   {
+    "name": "Student back from an internship",
+    "share": 0.45,
+    "income": [
+     8000,
+     45000
+    ]
+   },
+   {
+    "name": "Early-career alum, 0 to 3 years in",
+    "share": 0.4,
+    "income": [
+     70000,
+     170000
+    ]
+   },
+   {
+    "name": "Alum 4 to 8 years in",
+    "share": 0.15,
+    "income": [
+     130000,
+     280000
+    ]
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "Side-hustler",
+    "share": 0.25,
+    "how": "Already does tutoring, gig work or freelancing for extra money."
+   },
+   {
+    "name": "Pay-it-forward helper",
+    "share": 0.2,
+    "how": "Answers juniors' LinkedIn messages and reviews friends' resumes for free."
+   },
+   {
+    "name": "Time-starved",
+    "share": 0.2,
+    "how": "Works long hours or has a heavy course load; protects free time."
+   },
+   {
+    "name": "Cautious employee",
+    "share": 0.15,
+    "how": "Reads the company handbook, avoids anything that could look like a conflict."
+   },
+   {
+    "name": "Network builder",
+    "share": 0.1,
+    "how": "Likes spotting talent and building a name as someone who helps."
+   },
+   {
+    "name": "Already mentors on a platform",
+    "share": 0.1,
+    "how": "Mentors for free on a mentoring site and likes the format."
+   }
+  ],
+  "objections": [
+   "Is this allowed by my employer?",
+   "$12 for a review isn't worth my time",
+   "Dictating feedback out loud feels awkward",
+   "I don't want my work email tied to a side gig",
+   "Will there actually be enough resumes for me to review?",
+   "Setting up Stripe payouts is a hassle",
+   "I don't want to feel pressured into referring strangers",
+   "What if someone I review complains about me?"
+  ],
+  "habits": [
+   "you get a few LinkedIn messages a month from students asking for advice",
+   "you have about 30 free minutes most evenings",
+   "your company has a code of conduct about outside work",
+   "you already reviewed two friends' resumes this year for free",
+   "you use Venmo and like quick payouts",
+   "you remember how hard recruiting was"
+  ]
+ },
+ "pitch": "Vouch: get paid $14 per review (about 15 minutes) to read resumes from students applying to the company you work or interned at; $20 when a student picks you, +$10 for 24-hour Express, paid through Stripe.\nYour work email is used once, to confirm where you work: we keep a one-way hash and the domain, discard the address, and the only thing ever sent to it is the verification code. Students see an alias, not your name.\nEmployers' outside-work rules differ, and we can't tell you yours. Before you verify, we give you a one-page checklist of what to look for in your policy and a short note you can send your manager or HR.\nYou keep the pay for every review you submit, even if the student asks for a redo. Complaints come to us; we don't contact your employer.\nYou are not hiring or referring anyone for your company: referrals are never paid and never required, and nothing about you is shared unless you ask to connect and the student accepts. Pause anytime with Vacation Mode.\nFor this panel, \"buys\" means you would sign up and complete at least one review in the first month, \"purchases_first_month\" is how many reviews you would complete that month, and every price question is about the PAY per review: too_cheap = pay so low you would never do it, cheap = low but you would still do a few, expensive = generous pay that makes it clearly worth it, too_expensive = pay so high it would feel suspicious or too good to be true."
+}

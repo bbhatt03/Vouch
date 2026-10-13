@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "A review is not a referral, and the referral is the thing I need. I earn about $4,000 a year, so $15 is real money, and I would be paying for feedback that might not get me inside the company.",
+  "objection": "Nothing in this says the reviewer will actually refer me. They can only ask to connect if they think I'm strong, so I could pay and still end up with no one inside.",
+  "would_change_my_mind": "A clear promise that a verified employee at my target company will refer me if the review goes well, or a money-back guarantee tied to getting a referral rather than just feedback.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 30
+}

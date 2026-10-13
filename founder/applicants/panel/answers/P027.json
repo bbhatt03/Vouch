@@ -1,0 +1,13 @@
+{
+  "id": "P027",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "I need someone inside the company I'm targeting, and a $15 review from an alum who works there is the closest I can get without waiting two weeks for the career center. I'd try one for a company I really want before I pay for anything bigger.",
+  "objection": "A review isn't a referral. If the reviewer just critiques my resume and never offers to connect, I've paid $15 for feedback I could get free from the career center later, and I still don't have anyone to refer me.",
+  "would_change_my_mind": "Proof that reviewers actually refer people or connect with them often, like a clear rate of referrals or a few real examples from students in my situation.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P029",
+  "buys": true,
+  "purchases_first_month": 4,
+  "reason_code": "need",
+  "reason": "Twelve dollars for a 15-minute review is more than I make helping people for free, and I'm already doing the same thing most evenings. I'd sign up for the extra money, though I'd keep it to a few reviews a month.",
+  "objection": "Whether the students' resumes are real and whether my work email gets tied to something I can't undo, and whether the payouts actually arrive on time.",
+  "would_change_my_mind": "Seeing a clear, plain-language statement that my company email is never shared with students or recruiters, and proof that Stripe payouts have arrived for other reviewers.",
+  "price_too_cheap": 4,
+  "price_cheap": 7,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

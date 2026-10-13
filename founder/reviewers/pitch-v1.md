@@ -1,0 +1,6 @@
+Vouch: get paid to review student resumes for the company you work at (internships count).
+Verify your work email (only a one-way hash is stored, never the address), pick the roles you know, and claim resumes from students targeting your company.
+Each review takes about 15 minutes: drop at least 3 pinned comments and speak your feedback out loud (your browser turns it into text; no audio is stored).
+You earn $12 per review ($20 when a student picks you directly, +$10 for 24-hour Express), paid out through Stripe. That's $48 to $80 an hour. Your name stays hidden behind an alias; pause anytime with Vacation Mode.
+If a student impresses you, you can ask to connect; nothing is shared unless they accept. Referrals are never paid and never required.
+For this panel, "buys" means you would sign up and complete at least one review in the first month, "purchases_first_month" is how many reviews you would complete that month, and every price question is about the PAY per review: too_cheap = pay so low you would never do it, cheap = low but you would still do a few, expensive = generous pay that makes it clearly worth it, too_expensive = pay so high it would feel suspicious or too good to be true.

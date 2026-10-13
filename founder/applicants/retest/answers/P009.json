@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'm not uploading my resume to some random site, even with the name and phone blacked out. I'd rather run it through ChatGPT, which is free and I already use, and a $19 stranger reading it doesn't feel worth the risk on a budget of nothing.",
+  "objection": "Who is actually reading my resume, and what happens to the file after? A verified work email doesn't tell me the reviewer is legit or that the blacked-out copy is really the only thing stored.",
+  "would_change_my_mind": "A clear written policy on where the uploaded file is stored and when it gets deleted, plus a free sample review I can see before I pay.",
+  "price_too_cheap": 1,
+  "price_cheap": 4,
+  "price_expensive": 9,
+  "price_too_expensive": 12
+}

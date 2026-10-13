@@ -1,0 +1,13 @@
+{
+  "id": "P031",
+  "buys": true,
+  "purchases_first_month": 3,
+  "reason_code": "price",
+  "reason": "I already hustle tutoring and gig work, and $12 for a 15-minute review is better than most of that. If the work email check is quick and I can pause it whenever I want, I'd try a few reviews to see how the money actually lands.",
+  "objection": "Whether the student resumes are actually worth reviewing, and whether the pinned comments and spoken feedback will take longer than 15 minutes once I'm doing it for real.",
+  "would_change_my_mind": "If the work email verification felt invasive, or if the pay turned out to be per completed review after approval rather than paid out reliably through Stripe.",
+  "price_too_cheap": 4,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 40
+}

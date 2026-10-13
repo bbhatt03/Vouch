@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already review friends' resumes for free and $12 for 15 minutes sounds fine on paper, but I'd have to plug my internship company email into a site that pays me to review candidates at that same company. I'd worry about breaking my employer's policies and I don't really know what happens to that email.",
+  "objection": "Whether using my work email for this is allowed by my company, and whether a one-way hash really means nobody can tie my account back to me.",
+  "would_change_my_mind": "A clear statement from the company that this is allowed, or a way to verify without needing my work email at all.",
+  "price_too_cheap": 6,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 45
+}

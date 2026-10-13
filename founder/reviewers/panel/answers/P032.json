@@ -1,0 +1,13 @@
+{
+  "id": "P032",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'd be reviewing resumes for the company I work for, and my first thought is that my code of conduct probably doesn't allow outside work like this. Even at $48 to $80 an hour, I'm not risking my job for a side gig that a student could complain about.",
+  "objection": "Whether my company's code of conduct allows this, and what happens if a student I review complains about me or my employer finds out.",
+  "would_change_my_mind": "A written confirmation from my company that paid outside reviews are allowed, with the review work kept separate from my employer.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 25,
+  "price_too_expensive": 60
+}

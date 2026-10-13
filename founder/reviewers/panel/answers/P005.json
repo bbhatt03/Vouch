@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I like helping students, and I already review friends' resumes for free. But I don't want my work email tied to a side gig, and $12 for a 15-minute review is small enough that the hassle isn't worth it to me.",
+  "objection": "Tying my company email to a paid side account could expose me to employer policy issues or make my work identity visible in a way I can't undo.",
+  "would_change_my_mind": "A clear written assurance that my employer is never notified or linked, plus the option to use a personal email instead of a work email.",
+  "price_too_cheap": 5,
+  "price_cheap": 15,
+  "price_expensive": 35,
+  "price_too_expensive": 80
+}

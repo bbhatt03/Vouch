@@ -1,0 +1,90 @@
+{
+ "n": 50,
+ "seed": 11,
+ "customer": {
+  "business": "Vouch (applicant side): peer-to-peer resume reviews from verified insiders",
+  "target": "US college students and recent grads recruiting for internships or new-grad roles in tech, finance or consulting",
+  "where": "US campuses, online",
+  "age": [
+   18,
+   24
+  ],
+  "segments": [
+   {
+    "name": "Underclassman hunting a first internship",
+    "share": 0.35,
+    "income": [
+     0,
+     12000
+    ]
+   },
+   {
+    "name": "Upperclassman recruiting for full-time",
+    "share": 0.4,
+    "income": [
+     3000,
+     30000
+    ]
+   },
+   {
+    "name": "Recent grad still job hunting",
+    "share": 0.25,
+    "income": [
+     0,
+     55000
+    ]
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "Cold-DM grinder",
+    "share": 0.2,
+    "how": "Messages employees on LinkedIn every week, has tried Premium, rarely hears back."
+   },
+   {
+    "name": "Free-only",
+    "share": 0.2,
+    "how": "Uses the career center, Reddit and friends; avoids paying for career help."
+   },
+   {
+    "name": "Deadline-driven",
+    "share": 0.15,
+    "how": "Fixes the resume the night before an application closes."
+   },
+   {
+    "name": "Pays for an edge",
+    "share": 0.15,
+    "how": "Has paid for prep courses or coaching before and will pay again if it works."
+   },
+   {
+    "name": "AI-first",
+    "share": 0.15,
+    "how": "Runs the resume through ChatGPT or an AI resume checker and trusts that."
+   },
+   {
+    "name": "Referral hunter",
+    "share": 0.15,
+    "how": "Cares less about the resume and more about getting someone inside to refer them."
+   }
+  ],
+  "objections": [
+   "$15 is a lot when Reddit and the career center are free",
+   "How do I know the reviewer actually works there and is any good?",
+   "ChatGPT already reviews my resume",
+   "Will feedback from one stranger actually get me interviews?",
+   "There might be nobody at the company I'm targeting",
+   "48 hours is too slow, my deadline is tomorrow",
+   "I don't want to upload my resume to a random site",
+   "A review isn't a referral, and the referral is what I need"
+  ],
+  "habits": [
+   "you check LinkedIn and Handshake several times a week",
+   "you have a friend who interned at a big tech company last summer",
+   "your career center has a two-week wait for appointments",
+   "you spend about $40 a month on food delivery",
+   "you have applied to over 50 roles this season",
+   "you follow recruiting TikTok and r/cscareerquestions"
+  ]
+ },
+ "pitch": "Vouch, The Insider Read: a student or alum with a verified work email at the company you're applying to reviews your resume within 48 hours, for $19.\nYou get at least 3 pinned comments on your resume plus their spoken feedback written out as text, about what they would change for that company and role. Your name, email, phone and links are blacked out in your browser and only the blacked-out copy is uploaded.\nThrough November 30, 2026 (or the first 150 orders), a revision check is included: send your updated resume and the same reviewer looks again. After that it is +$5. Deadline close? 24-hour Express is +$10.\nIf it's late, you're refunded automatically. If the review has fewer than 3 comments specific to your resume or nothing about your target company, tell us within 3 days and a different reviewer redoes it free, or you get your money back.\nThis is feedback, not a referral: no one can promise you a referral or an interview, and referrals are never sold. A reviewer may ask to connect; names are shared only if you accept."
+}

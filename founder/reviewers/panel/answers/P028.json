@@ -1,0 +1,13 @@
+{
+  "id": "P028",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The 15-minute reviews and $12 pay are fine, and I like being the person who helps students. But I'm not comfortable reviewing resumes for my own company's roles through a third-party platform with my work email, and I'd want to check my employer's policy before I touched it.",
+  "objection": "Whether my company allows employees to do this at all, and whether reviewing candidates for my own employer creates a conflict I'd have to explain later.",
+  "would_change_my_mind": "A clear statement from the company that employees may do paid reviews for their own employer's student candidates, or confirmation that my employer's policy is fine with it.",
+  "price_too_cheap": 5,
+  "price_cheap": 15,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

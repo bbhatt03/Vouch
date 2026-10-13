@@ -1,0 +1,13 @@
+{
+  "id": "P037",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already run my resume through ChatGPT and an AI checker for free, and I trust those more than one random stranger. $15 is a real chunk of my money when I only make about $2,000 a year, and I don't see how one person's notes get me an interview.",
+  "objection": "Will feedback from one stranger actually get me interviews? Even if the reviewer works at the company, one opinion doesn't tell me much about what recruiters are looking for.",
+  "would_change_my_mind": "Seeing real recent grads say a reviewer from the company they applied to got them an interview or a referral.",
+  "price_too_cheap": 3,
+  "price_cheap": 7,
+  "price_expensive": 20,
+  "price_too_expensive": 25
+}

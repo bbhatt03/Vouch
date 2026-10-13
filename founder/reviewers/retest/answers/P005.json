@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already review resumes for free because I like helping juniors, and getting paid for it doesn't add much to that. Tying a side gig to my work email, even for one verification, makes me uneasy about what my employer could see or ask about.",
+  "objection": "My employer's outside-work policy could make this a problem, and a one-page checklist isn't the same as knowing my company's rules.",
+  "would_change_my_mind": "A clear written answer from my company's HR or my manager that this is allowed, plus verification that doesn't need my work email.",
+  "price_too_cheap": 6,
+  "price_cheap": 14,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

@@ -1,0 +1,209 @@
+{
+ "business": "Vouch (applicant side): peer-to-peer resume reviews from verified insiders",
+ "seed": 11,
+ "dealt": 50,
+ "answered": 50,
+ "skipped": [],
+ "buys": 17,
+ "passes": 33,
+ "buy_rate": 0.34,
+ "by_segment": [
+  [
+   "Recent grad still job hunting",
+   12,
+   0.5
+  ],
+  [
+   "Upperclassman recruiting for full-time",
+   20,
+   0.45
+  ],
+  [
+   "Underclassman hunting a first internship",
+   18,
+   0.1111111111111111
+  ]
+ ],
+ "by_behaviour": [
+  [
+   "Pays for an edge",
+   8,
+   0.75
+  ],
+  [
+   "Deadline-driven",
+   8,
+   0.625
+  ],
+  [
+   "Referral hunter",
+   7,
+   0.42857142857142855
+  ],
+  [
+   "Cold-DM grinder",
+   10,
+   0.3
+  ],
+  [
+   "Free-only",
+   10,
+   0.0
+  ],
+  [
+   "AI-first",
+   7,
+   0.0
+  ]
+ ],
+ "by_income": [
+  [
+   "$5,000 to $24,000",
+   19,
+   0.47368421052631576
+  ],
+  [
+   "$24,000 and up",
+   17,
+   0.47058823529411764
+  ],
+  [
+   "under $5,000",
+   14,
+   0.0
+  ]
+ ],
+ "why_not": [
+  [
+   "trust",
+   13,
+   [
+    "I don't want to upload my resume to a random site, and ChatGPT already checks my resume for free. Paying $15 to have a stranger with a work email read it doesn't feel worth the risk.",
+    "I have no money and I'd be paying $15 to a stranger on the promise they work at the company I want. The verified work email helps, but I still can't tell if they're any good or if they'll give me something useful in 48 hours."
+   ],
+   [
+    "P009",
+    "P010"
+   ]
+  ],
+  [
+   "need",
+   7,
+   [
+    "I'm not short on resume feedback, I'm short on people who will actually answer me. A $15 review from someone at the company doesn't get me a referral, and the referral is what I need, so I'd rather keep that $15 for coffee with an alum.",
+    "I'd rather pay nothing and run my resume through ChatGPT, which gives me a score in seconds. A reviewer's comments are nice, but a review isn't a referral, and the referral is what I actually need to get past the resume pile."
+   ],
+   [
+    "P003",
+    "P007"
+   ]
+  ],
+  [
+   "price",
+   6,
+   [
+    "$15 is a lot for me when I'm already spending money on Premium and delivery, and Reddit and the career center are free. I'd need to believe one review gets me a real answer from someone at the company.",
+    "$15 is a lot when Reddit and the career center are free. I'd rather spend an hour on r/resumes and ask the career center for a free review than pay $15 to a stranger who may not even be at the company I want."
+   ],
+   [
+    "P001",
+    "P002"
+   ]
+  ],
+  [
+   "timing",
+   4,
+   [
+    "I like the idea of a real person at the company looking at my resume, but my deadlines are usually a day or two away when I actually start worrying about it. A 48-hour wait is too slow for that, and I can't pay $15 for something that might show up after I've already submitted.",
+    "48 hours is too slow, my deadline is tomorrow. I already get free help from the career center, Reddit and friends, and I don't pay for career help."
+   ],
+   [
+    "P005",
+    "P023"
+   ]
+  ],
+  [
+   "habit",
+   3,
+   [
+    "I already get free help from my career center and Reddit, and ChatGPT reviews my resume in a minute. Paying a stranger $15 for a resume review feels like something I'd only do if the career center wait became a real problem.",
+    "I only use free stuff. The career center and my friend who interned at a big tech company cover most of what I need, and $15 for someone to read my resume feels like paying for something I can get for free. If I did pay, the 48 hours would be too slow anyway since my deadlines are close."
+   ],
+   [
+    "P006",
+    "P022"
+   ]
+  ]
+ ],
+ "why_yes": [
+  [
+   "need",
+   15,
+   [
+    "Referrals are the thing that actually gets me interviews, and $15 is less than I spend on delivery in a week. If the reviewer really works at the company I'm going after, that's worth paying for once.",
+    "I'm applying to a bunch of new-grad roles right now and I always fix my resume the night before something closes. Having someone who actually works at the company look at it for $15 is worth it compared to guessing."
+   ],
+   [
+    "P011",
+    "P015"
+   ]
+  ],
+  [
+   "trust",
+   1,
+   [
+    "I already pay for prep courses when they might give me an edge, and $15 for a review from someone inside a company I'm targeting is cheap next to that. Right now I have no way to get that kind of insider read on my resume."
+   ],
+   [
+    "P021"
+   ]
+  ],
+  [
+   "timing",
+   1,
+   [
+    "I'm trying to land an internship and a real person at the company looking at my resume is more useful than another round of me guessing. $15 for one review is a reasonable gamble if it comes back fast enough to matter."
+   ],
+   [
+    "P034"
+   ]
+  ]
+ ],
+ "flip": [
+  "A free first review or a refund-backed guarantee that the reviewer will actually reply to me or refer me.",
+  "A free trial or a money-back guarantee I can see before paying, or proof that the reviewer actually got hired through this kind of review.",
+  "A guarantee that the reviewer will refer or at least reply to a cold message from me, or a clear rule that a review leads to a real introduction.",
+  "A free first review, or proof that the reviewer's feedback got me an interview or a referral I wouldn't have gotten otherwise.",
+  "A guaranteed same-day or 24-hour turnaround at $15, or a free sample review from an alum at the company I'm targeting.",
+  "A free first review, or a real sample of a reviewer's comments on a resume like mine before I pay anything.",
+  "A verified reviewer at my target company who will actually refer me, or a clear promise that a strong review leads to a referral before I pay.",
+  "A free first review, or a guarantee that I get a real referral or an interview call, not just feedback.",
+  "A clear written statement of who can see my resume and that it is deleted after the review, plus a sample review I can read before paying.",
+  "Being able to see the reviewer's background and a sample review from someone at my target company, so I know what I'd get before I pay.",
+  "A clear promise that a verified employee at my target company will refer me if the review goes well, or a money-back guarantee tied to getting a referral rather than just feedback.",
+  "Seeing the reviewer's verified role, team and tenure, plus real past reviews from other students who got referrals or interviews from it.",
+  "Seeing a verified reviewer at a specific company I'm already applying to, before I pay, with a sample of their feedback.",
+  "If a verified alum at my target company would actually refer me when the review goes well, not just maybe ask to connect.",
+  "A sample review so I can see what the feedback looks like, or a first review free if it doesn't help.",
+  "A clear promise that a reviewer at my target company will refer me or introduce me to a hiring manager if the review is good.",
+  "A free trial or a refund-if-no-match guarantee tied to my target company, or a sample review I can read before paying.",
+  "A free first review, or a clear example of a real review from a reviewer at the company I'm applying to, showing it helped someone get an interview.",
+  "A same-day or few-hours turnaround for a price I can afford, or a reviewer answer that arrives before my deadline.",
+  "A sample review from a verified reviewer at the company I'm targeting, shown before I pay.",
+  "A free first review, or a guarantee that the alum actually replies to my cold outreach.",
+  "Seeing the reviewer's verified profile, role and a sample of their past feedback before I pay, so I can judge them myself.",
+  "A clear promise that a reviewer at the company I'm targeting will ask to connect with me, or a track record showing how often that happens.",
+  "A guaranteed referral or a direct intro to a hiring manager at a company I'm applying to, not just a review that might lead to a connect request.",
+  "Seeing real recent grads say a reviewer from the company they applied to got them an interview or a referral.",
+  "A guaranteed referral or a warm intro to a recruiter at a company I'm actually applying to, not just a comment on my resume.",
+  "A free sample review from a verified reviewer at a company I'm actually applying to, shown before I upload anything, or a clear way to see who the reviewer is.",
+  "A same-day or 24-hour turnaround at the base price, or a sample review showing that the feedback is specific enough to be worth $15.",
+  "A friend who used it and got a real interview from it, or a sample review I can read before I pay.",
+  "A same-day or 24-hour option at $15 that I can order for a role closing tomorrow.",
+  "A review delivered in a day or less, or a free trial or a free first review from a reviewer at a company I'm targeting.",
+  "A clear guarantee that a verified employee at the company will refer me or introduce me to a recruiter if the review is good.",
+  "Seeing a real sample review, plus a clear way to check the reviewer's company email and past feedback before I pay."
+ ],
+ "purchases_first_month_per_buyer": 1.1176470588235294,
+ "price_answers": 50
+}

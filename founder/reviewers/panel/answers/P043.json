@@ -1,0 +1,13 @@
+{
+  "id": "P043",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already review resumes for free for juniors, and I like that it's personal. Getting paid $12 for a 15-minute review is nice but not enough to make me tie my work email to a side gig.",
+  "objection": "I don't want my work email tied to a side gig, even if it's only hashed. My employer could see it, and I'd have to think about whether it breaks any policy.",
+  "would_change_my_mind": "A clear written note from the company that outside review work is allowed, plus a way to fully unlink the email later.",
+  "price_too_cheap": 5,
+  "price_cheap": 15,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

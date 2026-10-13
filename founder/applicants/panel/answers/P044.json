@@ -1,0 +1,13 @@
+{
+  "id": "P044",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'm on a $10k year and I've been getting my resume looked at for free through the career center and Reddit. Paying $15 to a stranger who says they work somewhere big is hard to justify when I can't tell if they're any good.",
+  "objection": "How do I know the reviewer actually works there and is any good?",
+  "would_change_my_mind": "A friend who used it and got a real interview from it, or a sample review I can read before I pay.",
+  "price_too_cheap": 3,
+  "price_cheap": 5,
+  "price_expensive": 12,
+  "price_too_expensive": 15
+}

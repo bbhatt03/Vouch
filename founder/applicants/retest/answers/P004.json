@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "I'm a student with about $4,000 a year and I only use free stuff. ChatGPT already tears apart my resume for nothing, so paying $19 to a stranger needs a clear reason to be better.",
+  "objection": "Why would a random student at a company I'm applying to know more than ChatGPT, and how do I know the comments are specific to my resume and not generic?",
+  "would_change_my_mind": "A free sample: a real reviewer's comments on a resume like mine, showing they name specific things about the company and role.",
+  "price_too_cheap": 5,
+  "price_cheap": 10,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "I'm a 20-year-old on about $5,000 a year and I already get resume help free from the career center, Reddit and my friend who interned at a big tech company. Paying $19 to a stranger who may not even be at the company I'm targeting is hard to justify.",
+  "objection": "There might be nobody at the company I'm targeting, so I'd be paying for feedback from someone who doesn't know the team or the role.",
+  "would_change_my_mind": "A free first review, or proof that a verified reviewer from my target company is actually available before I pay.",
+  "price_too_cheap": 3,
+  "price_cheap": 5,
+  "price_expensive": 12,
+  "price_too_expensive": 15
+}

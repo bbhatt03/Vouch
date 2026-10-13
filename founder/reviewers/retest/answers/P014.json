@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already review friends' resumes for free, so $14 doesn't pull me in. Checking my company's outside-work policy and sending HR a note feels like more hassle than the money is worth.",
+  "objection": "Putting my work email into a service, even as a one-way hash, and needing to be sure my employer's rules allow this.",
+  "would_change_my_mind": "A clear confirmation from my company's policy or HR that outside paid reviews are allowed, plus pay high enough to beat my time.",
+  "price_too_cheap": 6,
+  "price_cheap": 14,
+  "price_expensive": 40,
+  "price_too_expensive": 75
+}

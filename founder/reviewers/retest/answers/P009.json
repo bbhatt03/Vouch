@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": true,
+  "purchases_first_month": 3,
+  "reason_code": "price",
+  "reason": "Fifteen minutes for $14 is better than most of my side gigs, and I can do it in the evenings I already have free. I would sign up if the verification and the employer-policy checklist look clean.",
+  "objection": "I'd have to check my company's outside-work policy first, and I don't want to get into trouble over a side gig that touches my work email. Reading resumes out loud also feels awkward.",
+  "would_change_my_mind": "If my company's policy turns out to ban paid outside work, or HR's answer is unclear, I would not sign up.",
+  "price_too_cheap": 6,
+  "price_cheap": 10,
+  "price_expensive": 22,
+  "price_too_expensive": 40
+}

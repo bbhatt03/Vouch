@@ -1,0 +1,13 @@
+{
+  "id": "P036",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "I'm not short on resume feedback, I'm short on people who will actually refer me. A $15 review from someone at the company is nice, but it's not a referral, and I'd be paying to hear my bullets critiqued when what I need is someone to put my name forward.",
+  "objection": "The reviewer might like my resume and still never refer me or even reply after the review, so I'd have paid $15 for notes I could get from my school career center for free.",
+  "would_change_my_mind": "A guaranteed referral or a direct intro to a hiring manager at a company I'm applying to, not just a review that might lead to a connect request.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

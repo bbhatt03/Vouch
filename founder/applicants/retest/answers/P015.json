@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I can see why a resume check from someone at the company would be useful, but $19 is a real chunk of what I make in a week and I can't see how one stranger's notes turn into an interview. I'd rather spend the money on something I can measure.",
+  "objection": "A 48-hour turnaround doesn't fit how I work. I fix my resume the night before a deadline, so by the time a reviewer gets back to me the application is already closed, and the $10 Express add-on makes it cost more than I want to spend.",
+  "would_change_my_mind": "A guarantee of same-day feedback on the exact role I'm applying to, plus a sample of a real anonymized review so I can see what the notes actually look like before I pay.",
+  "price_too_cheap": 5,
+  "price_cheap": 10,
+  "price_expensive": 15,
+  "price_too_expensive": 19
+}

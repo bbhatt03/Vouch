@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "$15 is a lot when Reddit and the career center are free, and I already spend money on job stuff with nothing to show for it. I'd rather spend my time DMing people for free than pay someone to read my resume.",
+  "objection": "Whether a reviewer who works at the company is actually going to tell me anything I can't get from the career center, or whether the 'connect' part is just another cold DM with extra steps.",
+  "would_change_my_mind": "A free first review, or a guarantee that I get a real referral or an interview call, not just feedback.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 12,
+  "price_too_expensive": 15
+}
