@@ -49,7 +49,7 @@ Local Supabase gives you:
 3. **Developers → API keys** → copy:
    - Publishable key `pk_test_…` → `.env.local` `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
    - Secret key `sk_test_…` → `.env.local` `STRIPE_SECRET_KEY`
-4. **Connect → Get started** (still in test mode) → choose **Platform or marketplace** → connected account type **Express** → finish the short platform profile. (Needed for reviewer payouts.)
+4. **Connect → Get started** (still in test mode): Buyers will purchase from you → Payouts can be split between sellers → On-demand services → Onboarding hosted by Stripe → Express Dashboard → Confirm. Then turn on **Accounts v1 support**: https://dashboard.stripe.com/settings/developers/api-policies/feat_accounts_v1_support. (Needed for reviewer payouts.)
 
 ### A4. Get the local webhook secret
 ```bash

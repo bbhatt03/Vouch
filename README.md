@@ -4,24 +4,23 @@ Vouch is a peer resume-review marketplace. Applicants (typically students) uploa
 
 Reviewers earn per review through Stripe Connect payouts. Optional add-ons include Priority Express (24h), a cover letter / cold DM audit, direct reviewer selection and a V2 re-review token. When a reviewer flags a high-potential candidate, the applicant can accept a connection, which unmasks both parties and opens a chat. SLAs, reassignments and automatic refunds are enforced by a background sweep.
 
-The full design lives in [`docs/superpowers/specs/2026-10-10-vouch-design.md`](docs/superpowers/specs/2026-10-10-vouch-design.md).
+The full design lives in [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Prerequisites
 
 - Node 24 and npm
 - Docker Desktop, running (local Supabase stack)
-- Optional: Stripe CLI for real Stripe test mode: `brew install stripe/stripe-cli/stripe`
+- Stripe CLI for Stripe test mode: `brew install stripe/stripe-cli/stripe` (or the prebuilt binary from github.com/stripe/stripe-cli/releases)
 
 ## Quick start
 
 ```bash
 npm install
-cp .env.example .env.local
-npm run db:start        # copy anon + service_role keys into .env.local
-npm run db:reset        # migrations + seed
-npm run seed:demo       # optional demo accounts
-npm run dev:all         # web + SLA worker on http://localhost:3000
+npm run setup            # starts Docker + local Supabase, writes .env.local, connects Stripe test mode, loads demo data
+npm run dev:all:stripe   # web + SLA worker + Stripe webhook forwarding on http://localhost:3000
 ```
+
+`npm run setup` only stops twice: click "Allow" for the Stripe CLI, and paste your Stripe test secret key. Without Stripe, skip setup's Stripe step and use `npm run dev:all` (fake checkout).
 
 - Mail catcher (Mailpit): http://127.0.0.1:54324. Confirmation and OTP emails land here.
 - Supabase Studio: http://127.0.0.1:54323
@@ -32,7 +31,7 @@ With no Stripe keys the app uses a built-in fake payments provider (a "Test chec
 
 ## Stripe, Supabase cloud, email and deployment
 
-**Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md)** — local Supabase + Stripe test mode (Part A), then Supabase cloud, Resend, Stripe webhooks, Vercel and the deadline job (Part B).
+**Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md)**: local Supabase + Stripe test mode (Part A), then Supabase cloud, Resend, Stripe webhooks, Vercel and the deadline job (Part B).
 
 Short version for local Stripe: put `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` and the `whsec_…` from `stripe listen` (as `STRIPE_WEBHOOK_SECRET`) in `.env.local`, enable Connect in the Stripe dashboard, run `npm run db:reset && npm run seed:demo`, then `npm run dev:all:stripe`. Without Stripe keys the app uses a built-in fake checkout (never in production).
 
@@ -42,7 +41,8 @@ Short version for local Stripe: put `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUB
 npm run typecheck && npm run lint
 npm test                       # unit + integration (needs local Supabase)
 npm run test:e2e               # Playwright on :3100, fake payments; Stripe spec is skipped
-E2E_PAYMENTS=stripe npm run test:e2e -- stripe-checkout   # needs Stripe test keys and `npm run stripe:listen`
+scripts/stripe-listen.sh 3100 &                           # forward Stripe webhooks to the test server
+E2E_PAYMENTS=stripe npm run test:e2e -- stripe-checkout   # real Stripe test checkout
 ```
 
 ## Architecture
@@ -60,5 +60,5 @@ One Next.js 16 App Router app. Business logic is in `src/server/*` (server-only 
 - Dictation authenticity checks capture client-side and are re-validated server-side, but a determined user could forge segments. This is friction, not proof.
 - Rasterized redaction makes PDFs larger and removes text selectability.
 - Inbound-email verification cannot be truly exercised on localhost; it is covered by simulation (`scripts/simulate-inbound.ts`).
-- Stripe Connect must be enabled on your Stripe test account for payouts.
+- Stripe Connect must be enabled on your Stripe account, with **Accounts v1 support** turned on (Settings → Developers → API policies). Migrating payouts to Stripe Accounts v2 is a future task.
 - Out of scope for v1: admin console, reviewer ratings, adding companies via UI, Deepgram fallback, pgvector, mobile-native apps, production deploy automation.

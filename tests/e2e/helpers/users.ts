@@ -16,11 +16,3 @@ export async function signUpAndConfirm(
   await page.goto(link);
   await expect(page).toHaveURL(/\/applicant/);
 }
-
-export async function login(page: Page, email: string, password: string): Promise<void> {
-  await page.goto('/auth/login');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Log in' }).click();
-  await expect(page).toHaveURL(/\/applicant|\/reviewer/);
-}

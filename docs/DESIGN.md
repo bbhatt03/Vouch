@@ -8,7 +8,7 @@
 
 | Topic | Decision |
 | --- | --- |
-| External services | Local Supabase (Docker via `npx supabase`), Stripe **test mode** + Connect Express, Inbucket for email, Supabase Storage (S3-compatible, R2-swappable) |
+| External services | Local Supabase (Docker via `npx supabase`), Stripe **test mode** + Connect Express, Mailpit (local Supabase mail catcher) for email, Supabase Storage (S3-compatible, R2-swappable) |
 | Sign-up | **Open to any email.** Optional "Verified Student" badge requires a separate `.edu` OTP verification |
 | SLA miss | Reassign once, then auto-refund. Express-only miss refunds only the $10 Express fee |
 | Dictation | Dictation is **mandatory** for authenticity; typing allowed only for edits, with caps and server checks |
@@ -16,16 +16,16 @@
 
 ## 1. Architecture
 
-- **App:** Next.js 15 (App Router), TypeScript (strict), Tailwind CSS, Framer Motion. Business logic in server actions and route handlers under `src/server/`.
+- **App:** Next.js 16 (App Router), TypeScript (strict), Tailwind CSS, Framer Motion. Business logic in server actions and route handlers under `src/server/`.
 - **Supabase (local):**
   - Postgres with Row-Level Security (RLS) enabled on **every** table.
-  - Auth: email + password; confirmation emails delivered to local Inbucket (`http://127.0.0.1:54324`).
+  - Auth: email + password; confirmation emails delivered to the local Mailpit inbox (`http://127.0.0.1:54324`).
   - Realtime: reviewer queue updates and chat messages.
   - Storage: private bucket `resumes` holding **redacted** PDFs only.
 - **Payments:** Stripe test mode. Checkout Sessions charge the platform; Transfers to Connect Express accounts pay reviewers. Webhooks forwarded by `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
 - **SLA worker:** route `POST /api/cron/sla` (protected by `CRON_SECRET`). Locally, `npm run worker` calls it every 60s. In production this becomes a Vercel Cron. (Not `pg_cron`, because refunds call the Stripe API.)
 - **Dev orchestration:** `npm run dev:all` runs Next dev server, worker, and Stripe listener concurrently. `npm run db:reset` applies migrations + seed.
-- **Config:** all secrets/URLs from `.env.local` (template in `.env.example`): Supabase URL/keys, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `HASH_PEPPER`, `CRON_SECRET`, `APP_URL`, SMTP settings (Inbucket locally).
+- **Config:** all secrets/URLs from `.env.local` (template in `.env.example`): Supabase URL/keys, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `HASH_PEPPER`, `CRON_SECRET`, `APP_URL`, SMTP settings (Mailpit locally).
 
 ### Code layout
 
@@ -53,7 +53,7 @@ tests/
 
 ## 2. Accounts, modes & verification
 
-- **Sign-up:** any email + password + full name. Email confirmation required (via Inbucket locally).
+- **Sign-up:** any email + password + full name. Email confirmation required (via Mailpit locally).
 - **Mode toggle:** header switch `[ Applicant Mode ] <-> [ Reviewer Mode ]`. Stored in `profiles.active_mode`. Reviewer Mode is gated: if the user has no verified reviewer profile, the toggle leads to the reviewer verification page.
 - **Verification engine (shared):** one mechanism, two purposes: `student` (must be a `.edu` domain) and `work` (must be a domain present in the seeded `companies` table; adding companies via UI is out of scope for v1).
   - **Method A: Outbound OTP.** User enters email → server generates a 6-digit code, stores `sha256(code)` + domain + expiry (10 min) + attempts (max 5), sends code via SMTP. Raw email is used only in-memory to send, then discarded.
@@ -195,8 +195,8 @@ States: `draft → pending_payment → queued → claimed → submitted → comp
 - **Unit (Vitest):** `pii-detect`, `burn` (output has no text/metadata, verified by re-parsing), `pricing`, `transcript` validator, `sla` transitions, `hashing`, match-score parity (TS reference vs SQL).
 - **Integration (Vitest vs local Supabase):** RLS isolation (reviewer cannot read unclaimed resume, applicant identity hidden pre-accept, messages only for parties), atomic claim race, webhook idempotency, SLA worker with fake payments provider + injected clock, verification OTP/inbound flows.
 - **E2E (Playwright, Chromium, 2 browser contexts):**
-  1. Sign up applicant + reviewer; confirm emails via Inbucket API.
-  2. Applicant verifies student email (OTP from Inbucket) → badge.
+  1. Sign up applicant + reviewer; confirm emails via the Mailpit API.
+  2. Applicant verifies student email (OTP from Mailpit) → badge.
   3. Reviewer verifies work email (OTP), sets tags, onboards Connect (Stripe test onboarding or pre-seeded test connected account).
   4. Applicant uploads fixture resume → redaction auto-detects name/email/phone → burns → Specialized 80/20 → Express → Stripe Checkout with test card `4242 4242 4242 4242`.
   5. Ticket appears in reviewer queue with match %; reviewer claims, drops 3 pins, dictates via **mocked SpeechRecognition** (injected via `addInitScript`), marks High Potential, submits.

@@ -22,7 +22,7 @@ export function admin(): TestClient {
   return adminClient;
 }
 
-export function uniqueEmail(prefix = 'u', domain = 'example.com'): string {
+function uniqueEmail(prefix = 'u', domain = 'example.com'): string {
   return `${prefix}-${randomUUID().slice(0, 12)}@${domain}`;
 }
 

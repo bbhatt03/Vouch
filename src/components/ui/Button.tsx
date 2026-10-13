@@ -11,10 +11,6 @@ export function btn(variant: ButtonVariant = 'primary', size: ButtonSize = 'md',
 
 type Common = { variant?: ButtonVariant; size?: ButtonSize };
 
-export function Button({ variant, size, className = '', type = 'button', ...rest }: Common & ComponentProps<'button'>) {
-  return <button type={type} className={btn(variant, size, className)} {...rest} />;
-}
-
 export function ButtonLink({ variant, size, className = '', ...rest }: Common & ComponentProps<typeof Link>) {
   return <Link className={btn(variant, size, className)} {...rest} />;
 }

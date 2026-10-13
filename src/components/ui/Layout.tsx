@@ -56,19 +56,6 @@ export function SectionTitle({ id, children, trailing }: { id?: string; children
   );
 }
 
-export function Card({
-  as: As = 'div',
-  className = '',
-  children,
-  ...rest
-}: { as?: 'div' | 'section' | 'li' | 'article' | 'aside'; className?: string; children: ReactNode } & Record<string, unknown>) {
-  return (
-    <As className={`card ${className}`} {...rest}>
-      {children}
-    </As>
-  );
-}
-
 const NOTICE_ICON: Record<string, IconName> = { info: 'info', success: 'checkCircle', warning: 'exclamation', error: 'exclamation', neutral: 'info' };
 const NOTICE_TONE: Record<string, string> = {
   info: 'text-accent',

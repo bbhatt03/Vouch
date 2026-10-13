@@ -19,29 +19,6 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Spring a block in from just below. Use for cards entering a list. */
-export function Reveal({
-  children,
-  index = 0,
-  className,
-  as = 'div',
-  ...rest
-}: { children: ReactNode; index?: number; className?: string; as?: 'div' | 'li' | 'section' } & Record<string, unknown>) {
-  const reduce = useReducedMotion();
-  const Comp = as === 'li' ? motion.li : as === 'section' ? motion.section : motion.div;
-  return (
-    <Comp
-      className={className}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ ...spring, delay: Math.min(index, 8) * 0.04 }}
-      {...rest}
-    >
-      {children}
-    </Comp>
-  );
-}
-
 /**
  * Floating confirmation that materializes (blur + scale + fade together), then dismisses itself.
  * Extra props (e.g. data-testid) land on the toast surface.
