@@ -89,17 +89,62 @@ docs/               DESIGN.md (decisions), SETUP.md (local + deployment guide)
 .github/workflows/  Production deadline job (every 5 minutes)
 ```
 
-## Publishing
+## Publishing (step by step)
 
-Full walkthrough: [`docs/SETUP.md`](docs/SETUP.md), Part B. In short:
+Everything below is also in [`docs/SETUP.md`](docs/SETUP.md), Part B. Production values live in **`.env.production.local`** (git-ignored; `HASH_PEPPER` and `CRON_SECRET` are pre-generated). Fill its blanks as you go, then paste the whole file into Vercel.
 
-1. Create a Supabase cloud project, then `npm run db:link -- --project-ref <ref>` and `npm run db:push`.
-2. Set up Resend with your domain and use it as SMTP for both Supabase Auth and the app.
-3. Add two Stripe webhook endpoints (`checkout.session.completed`, and Connect `account.updated`) at `https://<your-domain>/api/stripe/webhook`.
-4. Import the repo into Vercel, add the production environment variables, deploy, attach your domain.
-5. Add `APP_URL` and `CRON_SECRET` as GitHub Actions secrets so the deadline job runs.
+**Costs:** Supabase and Resend start free. A domain is about $10 to $15 a year. Vercel's free Hobby plan is for non-commercial use; Vouch takes payments, so plan on Vercel Pro (about $20 a month) before launch. Free Supabase projects pause after about a week of no activity.
 
-**Before real users:** a domain for email, Terms of Service and Privacy Policy pages, Stripe live activation (Connect with Accounts v1 support enabled), and removal of the `acme.test` / `globex.test` test companies.
+### 1. Buy a domain
+Cloudflare Registrar, Porkbun or Namecheap. Keep the DNS settings open; steps 3 and 4 add records there.
+
+### 2. Supabase cloud database
+1. https://supabase.com/dashboard → **New project**. Name `vouch`, a region near your users, generate and save the database password.
+2. Copy the project ref from the URL (`supabase.com/dashboard/project/<ref>`), then run:
+   ```bash
+   npx supabase login
+   ```
+   ```bash
+   npm run db:link -- --project-ref <your-ref>
+   ```
+   ```bash
+   npm run db:push
+   ```
+   This creates every table, security rule, the private resume storage and the company list.
+3. In the Supabase dashboard:
+   - **Authentication → URL Configuration:** Site URL `https://<your-domain>`, Redirect URLs `https://<your-domain>/**`.
+   - **Authentication → Sign In / Providers → Email:** keep **Confirm email** on.
+   - **SQL Editor:** `delete from companies where domain in ('acme.test','globex.test');`
+   - **Project Settings → API Keys → Legacy API keys:** copy the Project URL, `anon` and `service_role` keys into `.env.production.local`.
+
+### 3. Resend (email)
+1. https://resend.com → **Domains → Add domain** → add the DNS records it shows at your registrar → wait for **Verified**.
+2. **API Keys → Create** (Sending access) → paste into `SMTP_PASS` in `.env.production.local`.
+3. Supabase → **Authentication → Emails → SMTP Settings** → enable custom SMTP: host `smtp.resend.com`, port `465`, user `resend`, password = the Resend key, sender `no-reply@<your-domain>`, name `Vouch`.
+
+### 4. Deploy on Vercel
+1. https://vercel.com → sign up with GitHub → **Add New → Project** → import **bbhatt03/Vouch**.
+2. Before deploying, open **Environment Variables** and paste the whole `.env.production.local` (Stripe **test** keys for now; leave `STRIPE_WEBHOOK_SECRET` empty until step 5).
+3. **Deploy**, then **Settings → Domains** → add your domain and the DNS record Vercel shows.
+
+### 5. Stripe webhooks (test mode)
+1. **Developers → Webhooks → Add endpoint:** URL `https://<your-domain>/api/stripe/webhook`, listen to **your account**, event `checkout.session.completed`. Copy its signing secret.
+2. **Add endpoint** again, same URL, listen to **Connected accounts**, event `account.updated`. Copy its signing secret.
+3. Vercel → **Settings → Environment Variables:** `STRIPE_WEBHOOK_SECRET=whsec_first,whsec_second` → **Deployments → Redeploy**.
+
+### 6. Deadline job
+1. GitHub → **bbhatt03/Vouch → Settings → Secrets and variables → Actions:** add `APP_URL` (`https://<your-domain>`) and `CRON_SECRET` (from `.env.production.local`).
+2. **Actions → SLA sweep → Run workflow.** A green check means it works; it then runs every 5 minutes.
+
+### 7. Test the live site (still Stripe test mode)
+Sign up with a real email and confirm it, verify a `.edu`, become a reviewer with a real company email from the companies list and set up payouts with Stripe test data, then order a review with card `4242 4242 4242 4242`, review it, accept the connection and chat.
+
+### 8. Go live with real money
+1. Add Terms of Service and Privacy Policy pages and have them reviewed.
+2. Activate your Stripe account (business and bank details).
+3. Redo Connect in **live** mode with the same answers, and turn on **Accounts v1 support** in live mode.
+4. Recreate both webhooks in live mode.
+5. In Vercel, swap in `sk_live_…`, `pk_live_…` and the live webhook secrets, then redeploy.
 
 ## Privacy guarantees
 
