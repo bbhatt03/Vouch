@@ -1,64 +1,117 @@
 # Vouch
 
-Vouch is a peer resume-review marketplace. Applicants (typically students) upload a resume, which is redacted entirely in the browser before anything leaves their machine, and order a review from a verified working professional: either general feedback or a specialized review matched to a target company, industry and weighted role mix. Reviewers annotate the resume with pins and record spoken feedback through the browser's speech recognition, with authenticity checks that keep the feedback human and original.
+**Peer-to-peer resume reviews. Get your resume reviewed, or get paid to review.**
 
-Reviewers earn per review through Stripe Connect payouts. Optional add-ons include Priority Express (24h), a cover letter / cold DM audit, direct reviewer selection and a V2 re-review token. When a reviewer flags a high-potential candidate, the applicant can accept a connection, which unmasks both parties and opens a chat. SLAs, reassignments and automatic refunds are enforced by a background sweep.
+Vouch replaces cold LinkedIn DMs with a direct, verified path to honest feedback. One account, two modes:
 
-The full design lives in [`docs/DESIGN.md`](docs/DESIGN.md).
+| | Applicants (students) | Reviewers (students and alumni with a verified work email) |
+| --- | --- | --- |
+| What they do | Upload a resume, pick a company or role focus, pay once | Claim matching tickets, pin comments, dictate feedback |
+| Price / pay | $15 flat, back in 48h or refunded | $12 per review ($20 when picked directly, +$10 Express): $48 to $80 an hour at about 15 min per review |
+| Privacy | Resume redacted in the browser; the original never uploads | Identity hidden behind an alias; work email stored only as a hash |
+| Upside | A better shot at a referral than a cold DM | Paid via Stripe; Vacation Mode anytime |
 
-## Prerequisites
+When a reviewer flags a high-potential candidate, the applicant can accept a connection: both names unlock and a direct chat opens. Referrals are optional and never bought or sold.
 
-- Node 24 and npm
-- Docker Desktop, running (local Supabase stack)
-- Stripe CLI for Stripe test mode: `brew install stripe/stripe-cli/stripe` (or the prebuilt binary from github.com/stripe/stripe-cli/releases)
+Product and design decisions: [`docs/DESIGN.md`](docs/DESIGN.md). Setup and deployment guide: [`docs/SETUP.md`](docs/SETUP.md).
 
-## Quick start
+## Features
+
+- **Sign-up and verification:** any email signs up. A `.edu` code adds the Verified Student badge. A work email at a listed company unlocks Reviewer Mode.
+- **Redaction Studio:** names, emails, phones, links and addresses are detected and blacked out in the browser. Pages are rasterized so no text leaks. The server rejects anything that still contains text or metadata.
+- **Feedback modes:** General (anyone verified at the company) or Specialized (weighted role mix, matched by a score in Postgres).
+- **Add-ons:** Direct Alum Selection ($25), Priority Express (24h, +$10), Cover Letter or Cold DM Audit (+$10), V2 Re-Review (+$5).
+- **Review canvas:** PDF pins plus mandatory voice dictation (Web Speech API). Paste is blocked, typed edits are capped at 30%, and pace and timing are checked on the server.
+- **Payments:** Stripe Checkout, escrowed Stripe Connect payouts, automatic refunds. Idempotent everywhere.
+- **Deadline job:** reassigns a claim once, refunds missed deadlines, retries failed refunds and payouts.
+- **Connections:** opt-in unmasking and realtime chat.
+- **Design:** Apple-style system typography, light and dark mode, spring motion, reduced-motion support, responsive down to 375px.
+
+## Tech stack
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · `motion` · Supabase (Postgres + RLS, Auth, Realtime, Storage) · Stripe (Checkout + Connect) · PDF.js + pdf-lib · Vitest · Playwright
+
+## Run it locally
+
+**Prerequisites:** Node 24, Docker Desktop (running), and the Stripe CLI (`brew install stripe/stripe-cli/stripe` or the binary from github.com/stripe/stripe-cli/releases).
 
 ```bash
 npm install
-npm run setup            # starts Docker + local Supabase, writes .env.local, connects Stripe test mode, loads demo data
-npm run dev:all:stripe   # web + SLA worker + Stripe webhook forwarding on http://localhost:3000
 ```
-
-`npm run setup` only stops twice: click "Allow" for the Stripe CLI, and paste your Stripe test secret key. Without Stripe, skip setup's Stripe step and use `npm run dev:all` (fake checkout).
-
-- Mail catcher (Mailpit): http://127.0.0.1:54324. Confirmation and OTP emails land here.
-- Supabase Studio: http://127.0.0.1:54323
-
-With no Stripe keys the app uses a built-in fake payments provider (a "Test checkout" page and a fake Connect onboarding), so the whole flow works offline.
-
-`npm run seed:demo` is idempotent and creates `applicant@demo.test` (student-verified), `reviewer.acme@demo.test` (payouts enabled) and `reviewer.globex@demo.test`. It prints the accounts and the shared local demo password.
-
-## Stripe, Supabase cloud, email and deployment
-
-**Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md)**: local Supabase + Stripe test mode (Part A), then Supabase cloud, Resend, Stripe webhooks, Vercel and the deadline job (Part B).
-
-Short version for local Stripe: put `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` and the `whsec_…` from `stripe listen` (as `STRIPE_WEBHOOK_SECRET`) in `.env.local`, enable Connect in the Stripe dashboard, run `npm run db:reset && npm run seed:demo`, then `npm run dev:all:stripe`. Without Stripe keys the app uses a built-in fake checkout (never in production).
-
-## Testing
-
 ```bash
-npm run typecheck && npm run lint
-npm test                       # unit + integration (needs local Supabase)
-npm run test:e2e               # Playwright on :3100, fake payments; Stripe spec is skipped
-scripts/stripe-listen.sh 3100 &                           # forward Stripe webhooks to the test server
-E2E_PAYMENTS=stripe npm run test:e2e -- stripe-checkout   # real Stripe test checkout
+npm run setup
+```
+```bash
+npm run dev:all:stripe
 ```
 
-## Architecture
+`npm run setup` starts local Supabase, writes every key into `.env.local`, generates local secrets, connects Stripe test mode, and loads demo data. It stops only twice: click "Allow" for the Stripe CLI, and paste your Stripe test secret key. Then open http://localhost:3000.
 
-One Next.js 16 App Router app. Business logic is in `src/server/*` (server-only modules used by server actions and route handlers) and pure, unit-tested modules in `src/lib/*`. Local Supabase provides Postgres with RLS, Auth, Realtime, Storage and the mail catcher. Matching, eligibility and the atomic claim are Postgres functions. Payments sit behind a `PaymentsProvider` interface with Stripe and fake implementations. `scripts/worker.ts` calls the SLA sweep every minute locally.
+No Stripe account yet? Run `npm run dev:all` instead. A built-in test checkout replaces Stripe (local only; never in production).
+
+| Local service | URL |
+| --- | --- |
+| App | http://localhost:3000 |
+| Email inbox (Mailpit) | http://127.0.0.1:54324 |
+| Supabase Studio | http://127.0.0.1:54323 |
+
+**Demo accounts:** `npm run seed:demo` creates `applicant@demo.test` (Verified Student), `reviewer.acme@demo.test` and `reviewer.globex@demo.test`, and prints the shared local password.
+
+**Test payments:** card `4242 4242 4242 4242`, any future date, any CVC, any ZIP.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run setup` | One-shot local setup (add `-- --reset-db` to wipe and reload the database) |
+| `npm run dev:all:stripe` | App + deadline worker + Stripe webhook forwarding |
+| `npm run dev:all` | App + deadline worker (fake checkout) |
+| `npm run db:reset` | Re-apply migrations and seed, regenerate DB types |
+| `npm run seed:demo` | Create the demo accounts (idempotent) |
+| `npm run db:link` / `npm run db:push` | Link a Supabase cloud project / push migrations and seed to it |
+| `npm run typecheck`, `npm run lint` | Static checks |
+| `npm test` | Unit + integration tests (needs local Supabase) |
+| `npm run test:e2e` | Browser tests on port 3100 with the test checkout |
+
+Real Stripe browser test: run `scripts/stripe-listen.sh 3100 &`, then `E2E_PAYMENTS=stripe npm run test:e2e -- stripe-checkout`.
+
+## Project structure
+
+```
+src/app/            Pages and route handlers (applicant/, reviewer/, connections/, auth/, api/)
+src/components/     UI; ui/ holds the design-system primitives, landing/ the landing animation
+src/lib/            Pure, unit-tested logic (pricing, SLA, match score, redaction, dictation)
+src/server/         Server-only logic (tickets, matching, reviews, payouts, payments, SLA worker)
+supabase/           Migrations, seed data, local config
+scripts/            setup, demo seed, deadline worker, Stripe listener, dev helpers
+tests/              unit/, integration/ (real local DB), e2e/ (Playwright)
+docs/               DESIGN.md (decisions), SETUP.md (local + deployment guide)
+.github/workflows/  Production deadline job (every 5 minutes)
+```
+
+## Publishing
+
+Full walkthrough: [`docs/SETUP.md`](docs/SETUP.md), Part B. In short:
+
+1. Create a Supabase cloud project, then `npm run db:link -- --project-ref <ref>` and `npm run db:push`.
+2. Set up Resend with your domain and use it as SMTP for both Supabase Auth and the app.
+3. Add two Stripe webhook endpoints (`checkout.session.completed`, and Connect `account.updated`) at `https://<your-domain>/api/stripe/webhook`.
+4. Import the repo into Vercel, add the production environment variables, deploy, attach your domain.
+5. Add `APP_URL` and `CRON_SECRET` as GitHub Actions secrets so the deadline job runs.
+
+**Before real users:** a domain for email, Terms of Service and Privacy Policy pages, Stripe live activation (Connect with Accounts v1 support enabled), and removal of the `acme.test` / `globex.test` test companies.
 
 ## Privacy guarantees
 
-- **Redaction:** PII detection, burn-in and rasterization happen in the browser. The original PDF is never uploaded; the server rejects any PDF that still has extractable text or metadata.
-- **Hashing:** work and student emails are never stored. Only `sha256(HASH_PEPPER + lower(trim(email)))` and the domain are kept.
-- **Zero audio:** speech recognition runs in the browser. Vouch stores only the text segments, never audio. Note that Chrome's Web Speech API sends audio to the browser vendor's speech service.
+- **Redaction:** detection, blackout and rasterization happen in the browser. The original PDF is never uploaded.
+- **Hashing:** work and student emails are never stored, only `sha256(HASH_PEPPER + email)` and the domain.
+- **Zero audio:** only the text transcript is stored. Note that Chrome's speech recognition sends audio to the browser vendor's speech service.
+- **Row-level security** on every table; the service-role key is used only in server-only modules.
 
 ## Known limitations
 
-- Dictation authenticity checks capture client-side and are re-validated server-side, but a determined user could forge segments. This is friction, not proof.
-- Rasterized redaction makes PDFs larger and removes text selectability.
-- Inbound-email verification cannot be truly exercised on localhost; it is covered by simulation (`scripts/simulate-inbound.ts`).
-- Stripe Connect must be enabled on your Stripe account, with **Accounts v1 support** turned on (Settings → Developers → API policies). Migrating payouts to Stripe Accounts v2 is a future task.
-- Out of scope for v1: admin console, reviewer ratings, adding companies via UI, Deepgram fallback, pgvector, mobile-native apps, production deploy automation.
+- Dictation checks are friction, not proof: a determined user could forge transcript data.
+- Rasterized redaction makes PDFs larger and not text-selectable.
+- Inbound-email verification ("I'll send an email") needs an inbound email provider and adapter before production. The "Email me a code" method works everywhere.
+- Payouts use Stripe Accounts v1. Migrating to Accounts v2 is a future task.
+- No same-school reviewer matching, admin console or reviewer ratings yet.
